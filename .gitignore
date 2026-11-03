@@ -1,0 +1,5 @@
+autochart/modelos/
+venv/
+__pycache__/
+*code-workspace
+.DS_Store

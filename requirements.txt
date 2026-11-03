@@ -1,0 +1,4 @@
+torch
+torchaudio
+demucs
+https://github.com/CPJKU/beat_this/archive/main.zip
