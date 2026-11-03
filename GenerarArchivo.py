@@ -47,7 +47,7 @@ def filtrar_notas(notas_red):
 def obtener_beats(beats_red):
     beats = ""
     for beat in beats_red:
-        beats + f"{beat}\n"
+        beats += f"{beat}\n"
     
     return beats
 
