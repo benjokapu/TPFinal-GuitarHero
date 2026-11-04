@@ -27,12 +27,19 @@ def dar_notas(archivo: str) -> list[tuple[float, int, float]]:
 
     return notas
 
+# [(0.0, 0, 0.0), (0.0, 2, 0.0), (0.25, 1, 0.0), (0.5, 0, 0.0), (0.5, 2, 0.0), (0.5, 4, 0.0)]
 
 # def generar_golpes(notas: list) -> list[tuple[float, tuple, float]]:
 #     """
 #     """
 #     golpes = []
-#     for i in range(len(notas)):
+#     for i in range(1, len(notas)):
 #         notas[i]
-#         j = i + 1
-#         while notas[i][0] == notas[j][0] :
+        
+#         # Arranco en la segunda nota. 
+
+
+#         if i != 0 and i == 1: # Si es la segunda nota, quiero que chequee si tiene el mismo tiempo que el primero. en caso de que si, unirlos en un solo golpe. en caso de que no, agregar el primero a la lista de golpes.
+#             gol = []
+
+#         else: #
