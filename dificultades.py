@@ -27,3 +27,12 @@ def dar_notas(archivo: str) -> list[tuple[float, int, float]]:
 
     return notas
 
+
+# def generar_golpes(notas: list) -> list[tuple[float, tuple, float]]:
+#     """
+#     """
+#     golpes = []
+#     for i in range(len(notas)):
+#         notas[i]
+#         j = i + 1
+#         while notas[i][0] == notas[j][0] :
