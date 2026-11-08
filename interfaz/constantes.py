@@ -13,3 +13,5 @@ COLORES_CARRIL = [
     (0, 170, 255),   # azul electrico
     (255, 140, 0),   # naranja neon
 ]
+COLOR_TEXTO = (233, 224, 210)
+COLOR_RESALTADO = (57, 255, 20)

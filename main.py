@@ -4,6 +4,7 @@ Loop principal del juego.
 import pygame
 from interfaz.constantes import (LIENZO_ANCHO, LIENZO_ALTO, ESCALA, FPS, FONDO_OSCURO, COLORES_CARRIL)
 from interfaz.pantalla import Pantalla
+from interfaz.menu import Menu
 
 TAMANO_VENTANA = (LIENZO_ANCHO * ESCALA, LIENZO_ALTO * ESCALA)
 VELOCIDAD = 500
@@ -62,7 +63,7 @@ def main():
     reloj = pygame.time.Clock()
 
     # Elegir primera pantalla
-    actual = PantallaPrueba()
+    actual = Menu("prueba_canciones")
 
     # Loop principal. Solo delega
     corriendo = True

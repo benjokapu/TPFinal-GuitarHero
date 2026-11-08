@@ -8,7 +8,7 @@ import os
 def es_wav(ruta: str) -> bool:
     '''
     Recibe una ruta y determina si es o no una cancion
-
+    
     IN:
         ruta: str, ruta que queremos determinar si es o no cancion
     
