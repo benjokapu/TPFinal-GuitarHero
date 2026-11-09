@@ -28,6 +28,40 @@ class SeleccionDificultad(Pantalla):
         self.siguiente = None
         self.fuente = pygame.font.Font(None, 48)
 
+    def manejar_evento(self, evento:pygame.event) -> None:
+        '''
+        Movernos a traves de la lista de dificultades segun lo que presiona
+        el jugador.
+        Nos interesan solo las estandares para que el jugador se mueva
+            verticalmente y pueda seleccionar la dificultad que desea
+        IN:
+            evento: pygame.event, evento de pulsar o no pulsar teclas
+        '''
+        if evento.type != pygame.KEYDOWN:
+            return
+        
+        if evento.key in (pygame.K_DOWN, pygame.K_s):
+            self.indice_cancion = (self.indice + 1) % len(self.dificultades)
+        elif evento.key in (pygame.K_UP, pygame.K_w):
+            self.indice_cancion = (self.indice - 1) % len(self.dificultades)
+        elif evento.key == pygame.K_RETURN:
+            print(f"{self.dificultades[self.indice]}")
+        elif evento.key == pygame.K_ESCAPE:
+            # lo importamos aca para evitar el import circular con menu.py y que tire ImportError
+            from interfaz.menu import Menu
+            self.siguiente = Menu()
+
+    def actualizar(self, dt):
+        '''
+        Mantenemos constante el self.siguiente. Por ahora no hacemos nada.
+        IN:
+            dt: segundos de diferencia entre el frame pasado y el actual
+        OUT:
+            self.siguiente: el siguiente estado, que va a ser el mismo que
+            tenemos declarado segun como funciona actualmente el codigo
+        '''
+        return self.siguiente
+
     def dibujar(self, ventana):
         '''
         Rellenamos en ventana de un color, agregamos el nombre de la cancion
@@ -51,4 +85,5 @@ class SeleccionDificultad(Pantalla):
                 texto, True, color
             )
             ventana.blit(mensaje_, mensaje_.get_rect(center=(LIENZO_ANCHO//2, 220 + i * 60)))
+
 
