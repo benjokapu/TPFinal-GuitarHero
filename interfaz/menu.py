@@ -27,6 +27,55 @@ class Menu(Pantalla):
         self.siguiente = None
         self.fuente = pygame.font.Font(None, 48) # Fuente por defecto de pygame
 
+    def manejar_evento(self, evento:pygame.Event) -> None:
+        '''
+        Manejamos los eventos recibidos cuando se presiona una tecla
+        Nos interesa saber si la tecla presionada es igual a ciertas
+        de pygame para planificar como vamos a variar los colores segun
+        el indice de cancion en el que estemos colocados
+        IN:
+            evento: pygame.Event, una tecla presionada por el jugador
+        OUT:
+            None
+        '''
+        if evento.type != pygame.KEYDOWN or not self.nombres_generos:
+            return
+        
+        genero = self.nombres_generos[self.indice_genero]
+        canciones = self.generos[genero]
+
+        # Usamos in para que el jugador elija moverse con las flechitas
+        # o con las letas w, s, a, d
+        # El modulo lo usamos porque x ejemplo si estamos parados en la
+        # cancion de indice 0, si vamos para arriba con las teclas tenemos
+        # que restarle uno al indice, pero estariamos en el indice -1 y si nos
+        # seguimos moviendo en esa direccion vamos a generar problemas y no se va
+        # a ver como que siempre tenemos una opcion marcada. Con el modulo
+        # vamos a quedar siempre en el indice contrario
+        if evento.key in (pygame.K_DOWN, pygame.K_s):
+            self.indice_cancion = (self.indice_cancion + 1) % len(canciones)
+        elif evento.key in (pygame.K_UP, pygame.K_w):
+            self.indice_cancion = (self.indice_cancion - 1) % len(canciones)
+        elif evento.key in (pygame.K_RIGHT, pygame.K_d):
+            self.indice_genero = (self.indice_genero + 1) % len(self.generos)
+            self.indice_cancion = 0
+        elif evento.key in (pygame.K_LEFT, pygame.K_a):
+            self.indice_genero = (self.indice_genero - 1) % len(self.generos)
+            self.indice_cancion = 0
+        elif evento.key == pygame.K_RETURN:
+            print(canciones[self.indice_cancion])
+
+    def actualizar(self, dt):
+        '''
+        Mantenemos constanto el self.siguiente. Por ahora no hacemos nada.
+        IN:
+            dt: segundos de diferencia entre el frame pasado y el actual
+        OUT:
+            self.siguiente: el siguiente estado, que va a ser el mismo que
+            tenemos declarado segun como funciona actualmente el codigo
+        '''
+        return self.siguiente
+
     def dibujar(self, ventana:pygame.Surface) -> None:
         '''
         Rellenamos en ventana de un color, agregamos el titulo del juego, el genero
@@ -61,6 +110,7 @@ class Menu(Pantalla):
         # CANCIONES
         rutas = self.generos[genero]
         for i, ruta in enumerate(rutas):
+            # Obtenemos el nombre del archivo
             archivo = os.path.splitext(os.path.basename(ruta))[0]
             color = COLOR_RESALTADO if i == self.indice_cancion else COLOR_TEXTO
             mensaje = self.fuente.render(
