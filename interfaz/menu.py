@@ -8,6 +8,8 @@ from interfaz.biblioteca import leer_canciones
 from interfaz.constantes import (COLOR_TEXTO, COLOR_RESALTADO,
                                  FONDO_OSCURO, LIENZO_ANCHO,
                                  LIENZO_ALTO)
+from interfaz.seleccion_dificultad import SeleccionDificultad
+
 class Menu(Pantalla):
     '''
     Menu del juego, muestra las canciones de las carpetas agrupadas por 
@@ -27,7 +29,7 @@ class Menu(Pantalla):
         self.siguiente = None
         self.fuente = pygame.font.Font(None, 48) # Fuente por defecto de pygame
 
-    def manejar_evento(self, evento:pygame.Event) -> None:
+    def manejar_evento(self, evento:pygame.event) -> None:
         '''
         Manejamos los eventos recibidos cuando se presiona una tecla
         Nos interesa saber si la tecla presionada es igual a ciertas
@@ -63,8 +65,8 @@ class Menu(Pantalla):
             self.indice_genero = (self.indice_genero - 1) % len(self.generos)
             self.indice_cancion = 0
         elif evento.key == pygame.K_RETURN:
-            print(canciones[self.indice_cancion])
-
+            self.siguiente = SeleccionDificultad(canciones[self.indice_cancion])
+    
     def actualizar(self, dt):
         '''
         Mantenemos constanto el self.siguiente. Por ahora no hacemos nada.
