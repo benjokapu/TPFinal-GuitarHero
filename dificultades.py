@@ -110,3 +110,63 @@ def calc_beat_golpe(golpe: tuple, beats: list) -> tuple[float, float]:
             return beats[i - 1], beats[i] - beats[i - 1]
 
 
+IMPORTANCIAS = {
+    0: [0, 1],
+    1: [0.5],
+    2: [1/3, 2/3],
+    3: [0.25, 0.75],
+}
+
+def calc_importancia(golpe: tuple, beats: list) -> int:
+    """
+    Calcula la importancia de un golpe según su lugar dentro del beat.
+
+    La importancia va de 0 (más importante, en el beat) a 4 (menos importante).
+    Los golpes antes del primer beat, o en el último beat o después,
+    tienen importancia 4.
+
+    Parámetros:
+        golpe: tupla (tiempo, carriles, duracion).
+        beats: lista de tiempos de los beats, ordenada.
+
+    Devuelve:
+        La importancia del golpe, un entero entre 0 y 4.
+    """
+    tiempo_golpe = golpe[0]
+
+    # Descarta casos borde, si el golpe esta antes del primer beat o en o despues del ultimo.
+    if tiempo_golpe < beats[0] or tiempo_golpe >= beats[-1]:
+        return 4
+
+    tiempo_beat, duracion = calc_beat_golpe(golpe, beats)
+    lugar = (tiempo_golpe - tiempo_beat) / duracion
+
+    for importancia, puntos in IMPORTANCIAS.items():
+        for punto in puntos:
+            if abs(lugar - punto) < 0.06:
+                return importancia
+
+    return 4
+
+# Arranco con los pasos del 1 al 6.
+DIFICULTADES = {
+    "dificil": {"S": 1/4, "max_carriles": 2, "H": 1/4},
+    "medio":   {"S": 1/2, "max_carriles": 2, "H": 1/2},
+    "facil":   {"S": 1,   "max_carriles": 1, "H": 1/4},
+}
+
+
+def separacion_minima(golpes: list, beats: list, dif_llegada: str) -> list:
+    """
+    """
+    importa = []
+    for golpe in golpes:
+        importa.append(calc_importancia(golpe, beats))
+
+    importancias = []
+    for impor, golpe in zip(importa, golpes):
+        importancias.append((impor, golpe))
+
+    importancias.sort()
+
+    
