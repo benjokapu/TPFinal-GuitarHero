@@ -1,3 +1,10 @@
+"""
+Lectura de archivos de nivel y análisis de golpes.
+
+Incluye la lectura de notas y beats desde un archivo de nivel, el armado de
+golpes a partir de las notas, y el cálculo del beat y la importancia de cada golpe.
+"""
+
 def dar_notas(archivo: str) -> tuple[list[tuple[float, int, float]], list[float]]:
     """
     Lee un archivo de nivel y devuelve sus notas y sus beats.
@@ -33,8 +40,6 @@ def dar_notas(archivo: str) -> tuple[list[tuple[float, int, float]], list[float]
             notas.append((tiempo, carril, duracion))
 
     return notas, beats
-
-# [(0.0, 0, 0.0), (0.0, 2, 0.0), (0.25, 1, 0.0), (0.5, 0, 0.0), (0.5, 2, 0.0), (0.5, 4, 0.0)]
 
 def generar_golpes(notas: list) -> list[tuple[float, tuple, float]]:
     """
@@ -147,26 +152,3 @@ def calc_importancia(golpe: tuple, beats: list) -> int:
                 return importancia
 
     return 4
-
-# Arranco con los pasos del 1 al 6.
-DIFICULTADES = {
-    "dificil": {"S": 1/4, "max_carriles": 2, "H": 1/4},
-    "medio":   {"S": 1/2, "max_carriles": 2, "H": 1/2},
-    "facil":   {"S": 1,   "max_carriles": 1, "H": 1/4},
-}
-
-
-def separacion_minima(golpes: list, beats: list, dif_llegada: str) -> list:
-    """
-    """
-    importa = []
-    for golpe in golpes:
-        importa.append(calc_importancia(golpe, beats))
-
-    importancias = []
-    for impor, golpe in zip(importa, golpes):
-        importancias.append((impor, golpe))
-
-    importancias.sort()
-
-    
