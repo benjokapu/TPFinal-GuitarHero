@@ -1,0 +1,75 @@
+'''
+Pantalla que muestra un mensaje de error y vuelve al menu.
+Es para que el jueguo nunca se cierre por un fallo
+'''
+import pygame
+from interfaz.pantalla import Pantalla
+from interfaz.constantes import (FONDO_OSCURO, COLOR_TEXTO,
+                                 COLORES_CARRIL, LIENZO_ANCHO, LIENZO_ALTO)
+class Error(Pantalla):
+    '''
+    Muestra el mensaje de una excepcion atrapada por otra pantalla
+    '''
+    def __init__(self, mensaje):
+        '''
+        IN:
+            mensaje: el texto del error, str
+        '''
+        self.mensaje = mensaje
+        self.siguiente = None
+        self.fuente = pygame.font.Font(None, 36)
+    def manejar_evento(self, evento):
+        '''
+        Volver al menu si se presiona ENTER o ESCAPE
+
+        IN:
+            evento: pygame.event.Event. Evento que sucedio dle teclado
+        OUT:
+            None
+        '''
+        if evento.type != pygame.KEYDOWN:
+            return
+        
+        if evento.key in (pygame.K_RETURN, pygame.K_ESCAPE):
+            # importamos en esta parte el menu porque las pantallas
+            # que el Menu importa van a importar Error y viceversa
+            from interfaz.menu import Menu
+            self.siguiente = Menu("prueba_canciones")   
+
+    def actualizar(self, dt):
+        '''
+        Actualizar la pantalla, nos quedamos en la actual o pasamos.
+        dt debe estar porque siempre se llamara a actualizar con un argumento.
+
+        IN: 
+            None
+        OUT:
+            Pantalla siguiente o None
+        '''
+        return self.siguiente
+    
+    def dibujar(self, ventana):
+        '''
+        Dibujar error, el titulo, el mensaje y la indicacion sobre volver con Enter.
+
+        IN:
+            ventana: pygame.Surface, superficie donde se dibuja el frame
+        OUT:
+            None
+        '''
+        ventana.fill(FONDO_OSCURO)
+        mensaje = self.fuente.render(
+            "ERROR", True, COLORES_CARRIL[1]
+        )
+        ventana.blit(mensaje, mensaje.get_rect(center=(LIENZO_ANCHO//2, 200)))
+
+        mensaje = self.fuente.render(
+            self.mensaje, True, COLOR_TEXTO
+        )
+        ventana.blit(mensaje, mensaje.get_rect(center=(LIENZO_ANCHO//2, LIENZO_ALTO//2)))
+
+        mensaje = self.fuente.render(
+            "Enter para volver al menú", True, COLOR_TEXTO
+        )
+        ventana.blit(mensaje, mensaje.get_rect(center=(LIENZO_ANCHO//2, 560)))
+    
