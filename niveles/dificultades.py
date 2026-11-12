@@ -1,11 +1,10 @@
 """
 Generación de las dificultades difícil, medio y fácil a partir de los golpes.
 
-Implementa los pasos de la consigna: separación mínima, corridas alternadas
-y respiro.
+Implementa los pasos de la consigna: del 1 al 6.
 """
 
-from niveles.golpes import dar_notas, generar_golpes, calc_beat_golpe, calc_importancia
+from niveles.golpes import calc_beat_golpe, calc_importancia
 
 
 DIFICULTADES = {
@@ -32,16 +31,19 @@ def separacion_minima(golpes: list, beats: list, dif_llegada: str) -> list:
     Devuelve:
         Lista de los golpes que quedan, ordenada por tiempo.
     """
+    # calcula importancias de cada golpe y las guarda en una lista
     importa = []
     for golpe in golpes:
         importa.append(calc_importancia(golpe, beats))
 
+    # matchea la importancia con su golpe.
     importancias = []
     for impor, golpe in zip(importa, golpes):
         importancias.append((impor, golpe))
 
     importancias.sort()
 
+    # define cuales quedan.
     quedan = []
     for impor, golpe in importancias:
         _, duracion = calc_beat_golpe(golpe, beats)
@@ -56,6 +58,7 @@ def separacion_minima(golpes: list, beats: list, dif_llegada: str) -> list:
         if lejos_de_todos:
             quedan.append(golpe)
 
+    # ordena los que quedan por tiempo. 
     quedan.sort()
     return quedan
 
@@ -223,17 +226,167 @@ def respiro(golpes: list, beats: list) -> list:
 
     return resultado
 
+# PASO 4. Carriles.
+TRADUCCIONES = {
+    "dificil": [(0, 1, 2, 3, 4)],
+    "medio": [(0, 1, 2, 3, 3), (0, 1, 2, 2, 3), (0, 1, 1, 2, 3), (0, 0, 1, 2, 3)],
+    "facil": [(0, 1, 2, 2, 2), (0, 1, 1, 2, 2), (0, 1, 1, 1, 2),
+              (0, 0, 1, 2, 2), (0, 0, 1, 1, 2), (0, 0, 0, 1, 2)],
+}
+
+def cambios_perdidos(golpes_experto: list, traduccion: tuple) -> int:
+    """
+    Cuenta cuántos cambios de carril del experto pierde una traducción.
+
+    Un cambio de carril es un par de golpes consecutivos del experto cuyos
+    carriles más bajos son distintos. La traducción pierde ese cambio si
+    manda esos dos carriles al mismo carril nuevo.
+
+    Parámetros:
+        golpes_experto: todos los golpes del experto (tiempo, carriles, duracion),
+                        ordenados por tiempo.
+        traduccion: tupla de 5 enteros; la posición i indica a qué carril
+                    nuevo va el carril i del experto.
+
+    Devuelve:
+        La cantidad de cambios de carril que se pierden con esa traducción.
+    """
+    bajos = [min(golpe[1]) for golpe in golpes_experto]
+    perdidos = 0
+    for i in range(1, len(bajos)):
+        anterior = bajos[i - 1]
+        actual = bajos[i]
+        if anterior != actual and traduccion[anterior] == traduccion[actual]:
+            perdidos += 1
+
+    return perdidos
 
 
-if __name__ == "__main__":
-    notas, beats = dar_notas("charts_ejemplo/ejemplo_experto.txt")
-    golpes = generar_golpes(notas)
+def elegir_traduccion(golpes_experto: list, dif_llegada: str) -> tuple:
+    """
+    Elige la traducción de carriles que se usa para toda la canción.
 
-    paso1 = separacion_minima(golpes, beats, "dificil")
-    paso2 = corridas_alternadas(paso1, beats, "dificil")
-    paso3 = respiro(paso2, beats)
+    Entre las traducciones candidatas de la dificultad, elige la que pierde
+    menos cambios de carril del experto. Si varias empatan, devuelve la más
+    grande, comparándolas número por número de izquierda a derecha.
 
-    print(f"Golpes de experto: {len(golpes)}")
-    print(f"Después del paso 1: {len(paso1)}")
-    print(f"Después del paso 2: {len(paso2)}")
-    print(f"Después del paso 3: {len(paso3)}")
+    Parámetros:
+        golpes_experto: todos los golpes del experto (tiempo, carriles, duracion),
+                        ordenados por tiempo.
+        dif_llegada: dificultad a generar ("dificil", "medio" o "facil").
+
+    Devuelve:
+        La traducción elegida: una tupla de 5 enteros, donde la posición i
+        indica a qué carril nuevo va el carril i del experto.
+    """
+    trad_elegidas = []
+    perdidos = len(golpes_experto)
+    for traduccion in TRADUCCIONES[dif_llegada]:
+        lost = cambios_perdidos(golpes_experto, traduccion)
+        if lost < perdidos :
+            perdidos = lost
+            trad_elegidas = [traduccion]
+        elif lost == perdidos:
+            trad_elegidas.append(traduccion)
+
+    return max(trad_elegidas)
+
+
+
+def traducir_carriles(golpes: list, traduccion: tuple) -> list:
+    """
+    """
+    golpes_traducidos = []
+    for golpe in golpes:
+        aux_golpe = []
+        aux_golpe.append(golpe[0])
+        aux_trastes = []
+        for traste in golpe[1] :
+            aux_trastes.append(traduccion[traste])
+        aux_golpe.append(tuple(sorted(set(aux_trastes))))
+        aux_golpe.append(golpe[2])
+
+        golpes_traducidos.append(tuple(aux_golpe))
+
+    return golpes_traducidos
+
+
+# PASO 5. Acordes
+def limitar_acordes(golpes: list, dif_llegada: str) -> list:
+    """
+    Paso 5: limita la cantidad de carriles de cada golpe.
+
+    En fácil (máximo 1 carril) queda solo el carril más bajo. En medio y
+    difícil (máximo 2 carriles) quedan el más bajo y el más alto. Se aplica
+    sobre los carriles ya traducidos.
+
+    Parámetros:
+        golpes: lista de golpes (tiempo, carriles, duracion) ya traducidos.
+        dif_llegada: dificultad a generar ("dificil", "medio" o "facil").
+
+    Devuelve:
+        Lista de golpes con los carriles limitados, ordenada por tiempo.
+    """
+    max_carriles = DIFICULTADES[dif_llegada]["max_carriles"]
+    golpes_limitados = []
+
+    for golpe in golpes:
+        tiempo, carriles, duracion = golpe
+
+        if max_carriles == 1 or len(carriles) == 1:
+            nuevos_carriles = (min(carriles),)
+        else:
+            nuevos_carriles = (min(carriles), max(carriles))
+
+        golpes_limitados.append((tiempo, nuevos_carriles, duracion))
+
+    return golpes_limitados
+
+# PASO 6. Notas largas.
+def notas_largas(golpes: list, golpes_experto: list, beats: list, dif_llegada: str) -> list:
+    """
+    Paso 6: ajusta la duración de las notas largas.
+
+    Para cada golpe, partiendo de su duración en el experto:
+    1. Si hay un golpe siguiente, la duración no puede superar
+       (tiempo del siguiente − su tiempo − H × d).
+    2. Si la duración queda menor que d/4, pasa a ser 0 (nota corta).
+    3. Se redondea a 3 decimales.
+
+    Parámetros:
+        golpes: lista de golpes (tiempo, carriles, duracion) de esta dificultad,
+                ordenada por tiempo.
+        golpes_experto: todos los golpes del experto, de donde se toma la
+                        duración original de cada golpe.
+        beats: lista de tiempos de los beats.
+        dif_llegada: dificultad a generar ("dificil", "medio" o "facil").
+
+    Devuelve:
+        Lista de golpes con las duraciones ajustadas, ordenada por tiempo.
+    """
+    duraciones_experto = {}
+    for tiempo, _, duracion in golpes_experto:
+        duraciones_experto[tiempo] = duracion
+
+    h = DIFICULTADES[dif_llegada]["H"]
+    golpes_ajustados = []
+
+    for i, golpe in enumerate(golpes):
+        tiempo, carriles, _ = golpe
+        duracion = duraciones_experto[tiempo]
+        _, d = calc_beat_golpe(golpe, beats)
+
+        # chequeo que haya siguiente para que no se rompa.
+        if i + 1 < len(golpes):
+            siguiente = golpes[i + 1][0]
+            maxima = siguiente - tiempo - h * d
+            if duracion > maxima:
+                duracion = maxima
+
+        if duracion < d / 4:
+            duracion = 0.0
+
+        duracion = round(duracion, 3)
+        golpes_ajustados.append((tiempo, carriles, duracion))
+
+    return golpes_ajustados
