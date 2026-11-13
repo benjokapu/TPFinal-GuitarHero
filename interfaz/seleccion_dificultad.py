@@ -9,6 +9,7 @@ from interfaz.funciones_provisorias import record
 from interfaz.constantes import (COLOR_TEXTO, COLOR_RESALTADO,
                                  FONDO_OSCURO, LIENZO_ANCHO)
 from interfaz.error import Error
+from interfaz.partida import Partida
 
 class SeleccionDificultad(Pantalla):
     '''
@@ -46,11 +47,11 @@ class SeleccionDificultad(Pantalla):
         elif evento.key in (pygame.K_UP, pygame.K_w):
             self.indice = (self.indice - 1) % len(self.dificultades)
         elif evento.key == pygame.K_RETURN:
-            print(f"{self.dificultades[self.indice]}")
+            self.siguiente = Partida(self.ruta, self.dificultades[self.indice])
         elif evento.key == pygame.K_ESCAPE:
             # lo importamos aca para evitar el import circular con menu.py y que tire ImportError
             from interfaz.menu import Menu
-            self.siguiente = Menu("prueba_canciones")
+            self.siguiente = Menu()
 
     def actualizar(self, dt):
         '''

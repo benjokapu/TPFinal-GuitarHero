@@ -22,7 +22,7 @@ def main():
     reloj = pygame.time.Clock()
 
     # Elegir primera pantalla
-    actual = Menu("prueba_canciones")
+    actual = Menu()
 
     # Loop principal. Solo delega
     corriendo = True

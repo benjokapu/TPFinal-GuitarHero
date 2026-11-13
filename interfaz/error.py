@@ -34,7 +34,7 @@ class Error(Pantalla):
             # importamos en esta parte el menu porque las pantallas
             # que el Menu importa van a importar Error y viceversa
             from interfaz.menu import Menu
-            self.siguiente = Menu("prueba_canciones")   
+            self.siguiente = Menu()   
 
     def actualizar(self, dt):
         '''

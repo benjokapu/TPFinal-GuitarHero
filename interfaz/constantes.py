@@ -16,3 +16,9 @@ COLORES_CARRIL = [
 COLOR_TEXTO = (233, 224, 210)
 COLOR_RESALTADO = (57, 255, 20)
 S_PREVIOS_CANCION = 3
+
+TIEMPO_CAIDA = 1.5   # segundos que tarda una nota en bajar
+Y_ARRIBA = 0         # donde aparecen las notas
+Y_LINEA = 600        # altura de la linea de golpe
+ANCHO_CARRIL = 80    # ancho de carril en pixeles
+CARPETA_CHARTS = "charts_ejemplo"
