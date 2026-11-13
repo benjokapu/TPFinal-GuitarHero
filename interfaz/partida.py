@@ -9,7 +9,7 @@ from interfaz.pantalla import Pantalla
 from dificultades import dar_notas
 from interfaz.constantes import (CARPETA_CHARTS, FONDO_OSCURO, COLORES_CARRIL,
                                  LIENZO_ANCHO, ANCHO_CARRIL, Y_LINEA, LIENZO_ALTO,
-                                 COLOR_TEXTO, TIEMPO_CAIDA, RADIO_NOTA)
+                                 COLOR_TEXTO, TIEMPO_CAIDA, RADIO_NOTA, TECLAS_CARRIL)
 
 from interfaz.reloj_cancion import RelojCancion
 
@@ -114,6 +114,17 @@ class Partida(Pantalla):
         if t < 0:
             numero = self.fuente.render(str(math.ceil(-t)), True, COLOR_TEXTO)
             ventana.blit(numero, numero.get_rect(center=(LIENZO_ANCHO // 2, LIENZO_ALTO // 2)))
+
+        # botones rellenos si su tecla esta apretada
+        # sino solo el borde
+        teclas = pygame.key.get_pressed()
+        for i, carril in enumerate(self.carriles):
+            # grosor 0 es relleno, otro numero es el ancho del borde
+            # radio_nota + 5 es el boton mas grande que la nota para que entre
+            # las notas a lo ultimo para que pisen los botones
+            grosor = 0 if teclas[TECLAS_CARRIL[i]] else 4
+            pygame.draw.circle(ventana, COLORES_CARRIL[i], (carril.centerx, Y_LINEA),
+                               RADIO_NOTA + 5, grosor)
         
     def proyectar(self, x_cerca, p):
         #calcular escala
