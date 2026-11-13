@@ -1,38 +1,120 @@
+'''
+Pantalla de la partida: dibuja pista, hace bajar las notas sincronizadas con la musica
+y muestra la cuenta regresiva
+'''
 import os
 import pygame
+import math
 from interfaz.pantalla import Pantalla
 from dificultades import dar_notas
-from interfaz.constantes import CARPETA_CHARTS, FONDO_OSCURO, COLORES_CARRIL
+from interfaz.constantes import (CARPETA_CHARTS, FONDO_OSCURO, COLORES_CARRIL,
+                                 LIENZO_ANCHO, ANCHO_CARRIL, Y_LINEA, LIENZO_ALTO,
+                                 COLOR_TEXTO, TIEMPO_CAIDA, RADIO_NOTA)
+
 from interfaz.reloj_cancion import RelojCancion
 
 
 class Partida(Pantalla):
+    '''
+    Un partida de una cancion en cierta diifcultad elegida por jugador
+    La posicion de cada nota se calcula en cada frame a partir del tiempo
+    de la cancion , asi las notas quedan siempre sincronizadas con la musica
+    '''
     def __init__(self, ruta, dificultad):
+        '''
+        Carga notas y musica, y arma pista
+
+        IN:
+            ruta: str, ruta del .wav de la cancion
+            dificultad: str, dificultad seleccionada por jugador
+        '''
         self.ruta = ruta
         self.dificultad = dificultad
+
+        # el chart se llama igual que la cancion pero con .txt
         cancion_extension = os.path.basename(self.ruta)
         nombre_cancion = os.path.splitext(cancion_extension)[0]
         ruta_chart = os.path.join(CARPETA_CHARTS, nombre_cancion + ".txt")
+        
+        # lista de notas con tiempo,carril,duracion ordenados por tiempo
         self.notas = dar_notas(ruta_chart)
         self.cantidad_carriles = 5
+        
+        # cargamos ahora la cancion pero suena al terminar cuenta regresiva
         pygame.mixer.music.load(self.ruta)
         self.musica_empezo = False
         self.siguiente = None
         self.fuente = pygame.font.Font(None, 48)
+        
+        # dibujamos un rectangulo por carril para poder usar sus atributos
+        # centramos la pista dejando el mismo margen de cada lado
+        x_inicio = (LIENZO_ANCHO - self.cantidad_carriles * ANCHO_CARRIL) // 2
+        self.carriles = []
+        for i in range(self.cantidad_carriles):
+            x = x_inicio + i * ANCHO_CARRIL
+            self.carriles.append(pygame.Rect(x, 0, ANCHO_CARRIL, Y_LINEA))
+        
+        # declaramos reloj al final para que durante la cuenta regresiva no se cuente
+        # como tiempo de cancion
         self.reloj = RelojCancion()
 
     def actualizar(self, dt):
+        '''
+        Arranca la musica cuando termina la cuenta regresiva
+
+        IN:
+            dt: float, segunfos desde el frame anterior (no lo usamos pero lo mantenemos por clase padre)
+        
+        OUT:
+            pantalla siguiente o None para quedarse
+        '''
         t = self.reloj.tiempo()
+        # t llega a 0 cuando terminan los 3 segundos d ecuenta regresiva
+        # self.musica_empezo en la condicoon hace que no arranque la cancion 
+        # en cada frame
         if t >=0 and not self.musica_empezo:
             pygame.mixer.music.play()
             self.musica_empezo = True
         return self.siguiente
     
     def dibujar(self, ventana):
+        '''
+        Dibuja la pista, las notas y cuenta regresiva
+        
+        IN:
+            ventana: pygame.Surface, superficie donde dibujamos el frame
+        '''
         ventana.fill(FONDO_OSCURO)
-        # La tupla contiene (x borde izquierdo, y de arriba, ancho de carril, alto: hasta donde llega el golpe)
-        pygame.draw.rect(ventana, COLORES_CARRIL[0], (280, 0, 80, 600), 2)
+        # dibujar carriles cada uno con su color
+        for i, carril in enumerate(self.carriles):
+            pygame.draw.rect(ventana, COLORES_CARRIL[i], carril, 2)
 
+        # linea de golpe de borde a borde de la pista
+        pygame.draw.line(ventana, COLOR_TEXTO, 
+                         (self.carriles[0].left, Y_LINEA),
+                         (self.carriles[-1].right, Y_LINEA), 4)
+        
+        # notas: la posicion solo depende del tiempo de la cancion
+        t = self.reloj.tiempo()
+        # desarmmos cada tupla de notas en sus 3 partes.
+        for tiempo, carril, duracion in self.notas:
+            # fraccion del recorrido que le falta a la nota
+            fraccion_restante = (tiempo - t) / TIEMPO_CAIDA
+            # si todavia no aparecio o ya paso
+            if fraccion_restante < 0 or fraccion_restante > 1:
+                continue  
+            # si la fraccion es 1 queda arriba de todo, si es cero esta en la linea de golpe
+            y = Y_LINEA * (1 - fraccion_restante)
+            # centro del carril
+            x = self.carriles[carril].centerx
+            pygame.draw.circle(ventana, COLORES_CARRIL[carril], (x,y), RADIO_NOTA)
+
+        # cuenta regresiva, mientras t sea negativo faltan esos segundos
+        # ceil redondea hacia arriba
+        if t < 0:
+            numero = self.fuente.render(str(math.ceil(-t)), True, COLOR_TEXTO)
+            ventana.blit(numero, numero.get_rect(center=(LIENZO_ANCHO // 2, LIENZO_ALTO // 2)))
+        
     def proyectar(self, x_cerca, p):
         #calcular escala
         #calcular x e y
