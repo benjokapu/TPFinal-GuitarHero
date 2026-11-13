@@ -29,3 +29,4 @@ CARPETA_CHARTS = "charts_ejemplo"
 # tecla de cada carril
 TECLAS_CARRIL = [pygame.K_a, pygame.K_s, pygame.K_d, pygame.K_f, pygame.K_g]
 
+CARRILES_POR_DIFICULTAD = {"facil": 3, "medio": 4, "dificil": 5, "experto": 5}

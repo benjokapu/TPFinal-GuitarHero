@@ -6,13 +6,29 @@ import os
 import pygame
 import math
 from interfaz.pantalla import Pantalla
-from dificultades import dar_notas
+from niveles.golpes import dar_notas, generar_golpes
+from niveles.cascada import generar_dificultades
 from interfaz.constantes import (CARPETA_CHARTS, FONDO_OSCURO, COLORES_CARRIL,
                                  LIENZO_ANCHO, ANCHO_CARRIL, Y_LINEA, LIENZO_ALTO,
-                                 COLOR_TEXTO, TIEMPO_CAIDA, RADIO_NOTA, TECLAS_CARRIL)
+                                 COLOR_TEXTO, TIEMPO_CAIDA, RADIO_NOTA, TECLAS_CARRIL,
+                                 CARRILES_POR_DIFICULTAD)
 
 from interfaz.reloj_cancion import RelojCancion
 
+def golpes_a_notas(golpes):
+    '''
+    Convierte golpes en notas sueltas
+    Un golpe con varios carriles se separa en una nota por carril
+    IN:
+        golpes: lista de (tiempo, carriles, duracion) con carriles una tupla
+    OUT:
+        lista de notas (tiempo, carril, duracion) una por cada carril.
+    '''
+    notas = []
+    for tiempo, carriles, duracion in golpes:
+        for carril in carriles:
+            notas.append((tiempo, carril, duracion))
+    return notas
 
 class Partida(Pantalla):
     '''
@@ -36,10 +52,23 @@ class Partida(Pantalla):
         nombre_cancion = os.path.splitext(cancion_extension)[0]
         ruta_chart = os.path.join(CARPETA_CHARTS, nombre_cancion + ".txt")
         
-        # lista de notas con tiempo,carril,duracion ordenados por tiempo
-        self.notas = dar_notas(ruta_chart)
-        self.cantidad_carriles = 5
+        # dar_notas devuelve las notas del experto y los beats de la cancion
+        notas_experto, beats = dar_notas(ruta_chart)
+        # experto usa las notas tal cual sin cascada
+        if self.dificultad == "experto":
+            self.notas = notas_experto
         
+        else:
+            # parte 2 arma las otras dificultades en cascada, como golpes
+            # agrupamos notas del expero en golpes
+            golpes_experto = generar_golpes(notas_experto)
+            # armamos dificil, medio y fail. Nos quedamos con la que eligio el jugador
+            golpes = generar_dificultades(golpes_experto, beats)[self.dificultad]
+            # separamos acordes en notas para dibujar en la pista
+            self.notas = golpes_a_notas(golpes)
+        # 3, 4, o 5 carriles segun lo que elija el jugador
+        self.cantidad_carriles = CARRILES_POR_DIFICULTAD[self.dificultad]
+
         # cargamos ahora la cancion pero suena al terminar cuenta regresiva
         pygame.mixer.music.load(self.ruta)
         self.musica_empezo = False
