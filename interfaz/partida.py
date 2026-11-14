@@ -8,6 +8,7 @@ import math
 from interfaz.pantalla import Pantalla
 from niveles.golpes import dar_notas, generar_golpes
 from niveles.cascada import generar_dificultades
+from interfaz.pausa import Pausa
 from interfaz.constantes import (CARPETA_CHARTS, FONDO_OSCURO, COLORES_CARRIL,
                                  LIENZO_ANCHO, ANCHO_CARRIL, Y_LINEA, LIENZO_ALTO,
                                  COLOR_TEXTO, TIEMPO_CAIDA, RADIO_NOTA, TECLAS_CARRIL,
@@ -104,7 +105,12 @@ class Partida(Pantalla):
         if t >=0 and not self.musica_empezo:
             pygame.mixer.music.play()
             self.musica_empezo = True
-        return self.siguiente
+        
+        # Para evita quedar siempre en la pausa si se pausa una vez la partida
+        # reiniciamos el valor de self.siguiente cada vez que actualizamos
+        siguiente = self.siguiente
+        self.siguiente = None
+        return siguiente
     
     def dibujar(self, ventana):
         '''
@@ -122,6 +128,17 @@ class Partida(Pantalla):
         pygame.draw.line(ventana, COLOR_TEXTO, 
                          (self.carriles[0].left, Y_LINEA),
                          (self.carriles[-1].right, Y_LINEA), 4)
+        
+        # botones rellenos si su tecla esta apretada
+        # sino solo el borde
+        teclas = pygame.key.get_pressed()
+        for i, carril in enumerate(self.carriles):
+            # grosor 0 es relleno, otro numero es el ancho del borde
+            # radio_nota + 5 es el boton mas grande que la nota para que entre
+            # las notas a lo ultimo para que pisen los botones
+            grosor = 0 if teclas[TECLAS_CARRIL[i]] else 4
+            pygame.draw.circle(ventana, COLORES_CARRIL[i], (carril.centerx, Y_LINEA),
+                               RADIO_NOTA + 5, grosor)
         
         # notas: la posicion solo depende del tiempo de la cancion
         t = self.reloj.tiempo()
@@ -144,17 +161,29 @@ class Partida(Pantalla):
             numero = self.fuente.render(str(math.ceil(-t)), True, COLOR_TEXTO)
             ventana.blit(numero, numero.get_rect(center=(LIENZO_ANCHO // 2, LIENZO_ALTO // 2)))
 
-        # botones rellenos si su tecla esta apretada
-        # sino solo el borde
-        teclas = pygame.key.get_pressed()
-        for i, carril in enumerate(self.carriles):
-            # grosor 0 es relleno, otro numero es el ancho del borde
-            # radio_nota + 5 es el boton mas grande que la nota para que entre
-            # las notas a lo ultimo para que pisen los botones
-            grosor = 0 if teclas[TECLAS_CARRIL[i]] else 4
-            pygame.draw.circle(ventana, COLORES_CARRIL[i], (carril.centerx, Y_LINEA),
-                               RADIO_NOTA + 5, grosor)
         
+    def pausar(self):
+        '''
+        Congela t de la cancion y la partida
+        '''
+        self.reloj.pausar()
+        pygame.mixer.music.pause()
+
+    def reanudar(self):
+        '''
+        Sigue desde donde se pauso
+        '''
+        self.reloj.reanudar()
+        pygame.mixer.music.unpause()
+
+    def manejar_evento(self, evento):
+        '''
+        Pausar partida con Escape
+        '''
+        if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
+            self.pausar()
+            self.siguiente = Pausa(self)
+    
     def proyectar(self, x_cerca, p):
         #calcular escala
         #calcular x e y
