@@ -5,18 +5,17 @@ def ordenar_y_eliminar_repetidas(salida_red):
     for nota in salida_red:
         tiempo = round(nota.tiempo, 3)
         trastes = nota.trastes
-        duracion = round(nota.duracion, 3)
+        duracion = nota.duracion
         for carril in trastes:
-            nota_filtrada = (tiempo, carril, duracion)
             repetida = False
             for i, anterior_nota in enumerate(notas):
                 if tiempo == anterior_nota[0] and carril == anterior_nota[1]:
                     repetida = True
-                    if duracion < anterior_nota[2]:
-                        nota_filtrada = notas[i]
+                    if duracion > anterior_nota[2]:
+                        notas[i] = (tiempo, carril, duracion)
                     break
             if not repetida:
-                notas.append(nota_filtrada)
+                notas.append((tiempo, carril, duracion))
     notas.sort()
 
     return notas
@@ -25,7 +24,7 @@ def recortar_notas(notas):
     notas_recortadas= []
     for i, nota in enumerate(notas):
         tiempo, carril, duracion = nota
-        if duracion > 0.1:
+        if duracion >= 0.1:
             for s in range(i + 1, len(notas)):
                 siguiente_nota = notas[s]
                 if siguiente_nota[1] == carril:
@@ -44,30 +43,23 @@ def filtrar_notas(notas_red):
     notas = recortar_notas(notas)
     return notas
 
-def obtener_beats(beats_red):
-    beats = ""
-    for beat in beats_red:
-        beats += f"{beat}\n"
-    
-    return beats
-
 def guardar_nivel(ruta_guardado, ruta_cancion, beats, notas):
-    with open(f"{ruta_guardado}", "x") as nivel:
-        nivel.write(f"# cancion: {ruta_cancion}\n")
-        nivel.write(f"# beats: {beats}")
-        for tiempo, carril, duracion in notas: #Puse el \n al principio porque la consigna pedia que no quedaran lineas vacias, y si ponia el \n al final me quedaba una fila vacia
-            if duracion > 0:
-                nivel.write(f"\n{tiempo} {carril} {duracion}")
-            else:
-                nivel.write(f"\n{tiempo} {carril}")
+    try:
+        with open(f"{ruta_guardado}", "x") as nivel:
+            nivel.write(f"# cancion: {ruta_cancion}\n")
+            nivel.write(f"# beats: {beats}")
+            for tiempo, carril, duracion in notas: #Puse el \n al principio porque la consigna pedia que no quedaran lineas vacias, y si ponia el \n al final me quedaba una fila vacia
+                if duracion > 0:
+                    nivel.write(f"\n{tiempo:.3} {carril} {duracion:.3}")
+                else:
+                    nivel.write(f"\n{tiempo:.3} {carril}")
+    except FileNotFoundError:
+        pass
 
 def generar_nivel(ruta_cancion, ruta_guardado):
     cancion_red = autochart.generar(ruta_cancion)
     notas = filtrar_notas(cancion_red.notas["experto"])
-    beats = obtener_beats(cancion_red.beats)
-    guardar_nivel(ruta_guardado, ruta_cancion, beats, notas)
-
-    return notas
+    guardar_nivel(ruta_guardado, ruta_cancion, cancion_red.beats, notas)
 
 if __name__ == "__main__":
     notas = generar_nivel("ACDC - T.N.T..wav", "charts/ACDC - T.N.T..txt")
