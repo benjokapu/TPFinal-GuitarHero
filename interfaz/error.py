@@ -1,6 +1,6 @@
 '''
 Pantalla que muestra un mensaje de error y vuelve al menu.
-Es para que el jueguo nunca se cierre por un fallo
+Es para que el juego nunca se cierre por un fallo
 '''
 import pygame
 from interfaz.pantalla import Pantalla
@@ -23,7 +23,7 @@ class Error(Pantalla):
         Volver al menu si se presiona ENTER o ESCAPE
 
         IN:
-            evento: pygame.event.Event. Evento que sucedio dle teclado
+            evento: pygame.event.Event. Evento que sucedio del teclado
         OUT:
             None
         '''
@@ -42,7 +42,7 @@ class Error(Pantalla):
         dt debe estar porque siempre se llamara a actualizar con un argumento.
 
         IN: 
-            None
+            dt: float, segundos desde el frame anterior (no se usa aca)
         OUT:
             Pantalla siguiente o None
         '''

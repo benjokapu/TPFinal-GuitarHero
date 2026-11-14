@@ -64,7 +64,7 @@ def leer_canciones(carpeta_canciones='canciones') -> dict:
 
 def ruta_chart(ruta_cancion):
     '''
-    Devueve donde esta o donde se guarda el chart de una cancion
+    Devuelve donde esta o donde se guarda el chart de una cancion
     el mismo nombre con .txt, en la carpeta de charts
 
     IN:

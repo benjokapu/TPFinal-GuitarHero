@@ -35,7 +35,7 @@ CARRILES_POR_DIFICULTAD = {"facil": 3, "medio": 4, "dificil": 5, "experto": 5}
 TEXTOS_RESULTADOS = {
     "perfecto": ("¡PERFECTO!", (57, 255, 20)),
     "bien": ("BIEN", (255, 240, 31)),
-    "fallada": ("Fallada", (255, 140, 0)),
+    "fallada": ("FALLADA", (255, 49, 49)),
     "nota falsa": ("FALSA", (255, 140, 0)),
 }
 DURACION_TEXTO = 0.5   # segundos que tarda en desvanecerse

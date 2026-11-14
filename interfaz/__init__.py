@@ -1,1 +1,1 @@
-# Archivo vacio para convertir la carperta en paquete
+# Archivo vacio para convertir la carpeta en paquete

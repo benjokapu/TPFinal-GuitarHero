@@ -69,11 +69,8 @@ class Pausa(Pantalla):
         Dibuja la partida congelada, un overlay oscuro semitransparente
         encima y las opciones de pausa
 
-        INÑ
+        IN:
             ventana: pygame.Surface, superficie donde vamos a dibujar el frame
-        
-        :param self: Descripción
-        :param ventana: Descripción
         '''
         # dibujar partida de fondo congelada porque el reloj esta pausado
         self.partida.dibujar(ventana)

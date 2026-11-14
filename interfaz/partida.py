@@ -37,7 +37,7 @@ def golpes_a_notas(golpes):
 
 class Partida(Pantalla):
     '''
-    Un partida de una cancion en cierta diifcultad elegida por jugador
+    Un partida de una cancion en cierta dificultad elegida por jugador
     La posicion de cada nota se calcula en cada frame a partir del tiempo
     de la cancion , asi las notas quedan siempre sincronizadas con la musica
     '''
@@ -66,9 +66,9 @@ class Partida(Pantalla):
         
         else:
             # parte 2 arma las otras dificultades en cascada, como golpes
-            # agrupamos notas del expero en golpes
+            # agrupamos notas del experto en golpes
             golpes_experto = generar_golpes(notas_experto)
-            # armamos dificil, medio y fail. Nos quedamos con la que eligio el jugador
+            # armamos dificil, medio y facil. Nos quedamos con la que eligio el jugador
             golpes = generar_dificultades(golpes_experto, beats)[self.dificultad]
             # separamos acordes en notas para dibujar en la pista
             self.notas = golpes_a_notas(golpes)
@@ -97,7 +97,7 @@ class Partida(Pantalla):
         self.duracion = beats[-1]
 
         # resultados que se estan mostrando
-        # [resultados, carril, seugndos que le quedan]
+        # [resultados, carril, segundos que le quedan]
         self.textos = []
 
         # declaramos reloj al final para que durante la cuenta regresiva no se cuente
@@ -107,16 +107,18 @@ class Partida(Pantalla):
     def actualizar(self, dt):
         '''
         Arranca la musica cuando termina la cuenta regresiva
+        le pasa el tiempo al motor, anima los textos de resultado y
+        pasa a Resultados cuando termina la partida
 
         IN:
-            dt: float, segunfos desde el frame anterior (no lo usamos pero lo mantenemos por clase padre)
+            dt: float, segundos desde el frame anterior, para desvanecer textos de resultado
         
         OUT:
-            pantalla siguiente o None para quedarse
+            pantalla siguiente (Pausa o Resultados) o None para quedarse
         '''
         t = self.reloj.tiempo()
-        # t llega a 0 cuando terminan los 3 segundos d ecuenta regresiva
-        # self.musica_empezo en la condicoon hace que no arranque la cancion 
+        # t llega a 0 cuando terminan los 3 segundos de cuenta regresiva
+        # self.musica_empezo en la condicion hace que no arranque la cancion 
         # en cada frame
         if t >=0 and not self.musica_empezo:
             pygame.mixer.music.play()
@@ -125,7 +127,7 @@ class Partida(Pantalla):
         # motor detecta las notas falladas mientras pasa el tiempo
         self.motor.actualizar(t)
 
-        # cada resultado nuevo del motor se convierte en texto que se desvance
+        # cada resultado nuevo del motor se convierte en texto que se desvanece
         for resultado, carril in self.motor.eventos:
             self.textos.append([resultado, carril, DURACION_TEXTO])
         # vaciamos los eventos para no mostrarlos dos veces
@@ -134,7 +136,7 @@ class Partida(Pantalla):
         # animacion
         for texto in self.textos:
             texto[2] -= dt
-        # guardamos los textos que no se temrinaron de desvanecer
+        # guardamos los textos que no se terminaron de desvanecer
         self.textos = [texto for texto in self.textos if texto[2] > 0]
 
         if self.motor.perdio() or self.motor.termino():
@@ -152,7 +154,8 @@ class Partida(Pantalla):
     
     def dibujar(self, ventana):
         '''
-        Dibuja la pista, las notas y cuenta regresiva
+        Dibuja la pista, las notas y cuenta regresiva. Ademas, botones,
+        colas, textos de resultados y el HUD
         
         IN:
             ventana: pygame.Surface, superficie donde dibujamos el frame
@@ -180,7 +183,7 @@ class Partida(Pantalla):
         
         # notas: la posicion solo depende del tiempo de la cancion
         t = self.reloj.tiempo()
-        # desarmmos cada tupla de notas en sus 3 partes.
+        # desarmo cada tupla de notas en sus 3 partes.
         for tiempo, carril, duracion in self.notas:
             # fraccion del recorrido que le falta a la nota
             # 1 = recien aparece, 0 = esta en la linea de golpe
@@ -198,7 +201,7 @@ class Partida(Pantalla):
             x = self.carriles[carril].centerx
 
             # nota larga: la cola va desde la cabeza hasta el final de la nota
-            # el final se ubiva con su propio tiempo
+            # el final se ubica con su propio tiempo
             if duracion > 0:
                 fraccion_final = (tiempo + duracion - t) / TIEMPO_CAIDA
                 

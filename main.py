@@ -3,7 +3,6 @@ Loop principal del juego.
 """
 import pygame
 from interfaz.constantes import (LIENZO_ANCHO, LIENZO_ALTO, ESCALA, FPS)
-from interfaz.pantalla import Pantalla
 from interfaz.menu import Menu
 
 TAMANO_VENTANA = (LIENZO_ANCHO * ESCALA, LIENZO_ALTO * ESCALA)
@@ -14,7 +13,7 @@ def main():
     # Superficie real que ve el jugador. Se crea una vez con set_mode
     ventana = pygame.display.set_mode(TAMANO_VENTANA)
     # Nombre que aparece
-    pygame.display.set_caption("Prueba")
+    pygame.display.set_caption("Guitar Hero")
     # Superficie auxiliar donde se dibuja cada frame
     lienzo = pygame.Surface((LIENZO_ANCHO, LIENZO_ALTO))
     

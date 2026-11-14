@@ -56,7 +56,7 @@ class RelojCancion:
 
 if __name__ == "__main__":
     '''
-    Revisamos que este funcionando como corresponde
+    Debe imprimir algo aproximado a -3, -2. -2, -1
     '''
     pygame.init()
     reloj = RelojCancion()

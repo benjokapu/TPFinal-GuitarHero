@@ -13,8 +13,7 @@ from interfaz.seleccion_dificultad import SeleccionDificultad
 class Menu(Pantalla):
     '''
     Menu del juego, muestra las canciones de las carpetas agrupadas por 
-    enero y permite recorrerlas con las flechas y elegir una. Hereda todos
-    los metodos de la clase padre Pantalla.
+    genero y permite recorrerlas con las flechas y elegir una
     '''
     def __init__(self, carpeta="canciones"):
         try:
@@ -69,9 +68,6 @@ class Menu(Pantalla):
     
     def actualizar(self, dt):
         '''
-        Mantenemos constanto el self.siguiente. Por ahora no hacemos nada.
-        IN:
-            dt: segundos de diferencia entre el frame pasado y el actual
         OUT:
             self.siguiente: el siguiente estado, que va a ser el mismo que
             tenemos declarado segun como funciona actualmente el codigo
@@ -105,7 +101,7 @@ class Menu(Pantalla):
         # GENERO
         genero = self.nombres_generos[self.indice_genero]
         mensaje = self.fuente.render(
-            f"{genero}", True, COLOR_TEXTO
+            genero, True, COLOR_TEXTO
         )
         ventana.blit(mensaje, mensaje.get_rect(center=(LIENZO_ANCHO//2, 180)))
 

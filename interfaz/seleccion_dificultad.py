@@ -37,7 +37,9 @@ class SeleccionDificultad(Pantalla):
         Movernos a traves de la lista de dificultades segun lo que presiona
         el jugador.
         Nos interesan solo las estandares para que el jugador se mueva
-            verticalmente y pueda seleccionar la dificultad que desea
+        verticalmente y pueda seleccionar la dificultad que desea
+        Enter genera o juega, Escape vuelve, desplazamiento hacia arriba con flechas
+        arriba y abajo, y con W/S
         IN:
             evento: pygame.event, evento de pulsar o no pulsar teclas
         '''
@@ -57,7 +59,7 @@ class SeleccionDificultad(Pantalla):
             else:
                 # si el chart o el audio fallan mostramos error y no se cierra juego
                 try:
-                   self.siguiente = Partida(self.ruta, self.dificultades[self.indice])
+                   self.siguiente = Partida(self.ruta, dificultad)
                 except Exception as e:
                     self.siguiente = Error(str(e))
         elif evento.key == pygame.K_ESCAPE:

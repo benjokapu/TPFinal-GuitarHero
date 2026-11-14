@@ -45,6 +45,7 @@ class Resultados(Pantalla):
             return
         
         if evento.key == pygame.K_RETURN or evento.key == pygame.K_ESCAPE:
+            # importamos de manera local para no entrar en circularidad
             from interfaz.menu import Menu
             self.siguiente = Menu()
 
@@ -95,7 +96,7 @@ class Resultados(Pantalla):
             nuevo_record = self.fuente_chica.render(
                 "¡NUEVO RÉCORD!", True, COLOR_TEXTO
             )
-            ventana.blit(nuevo_record, nuevo_record.get_rect(midleft=(LIENZO_ANCHO//2, 250)))
+            ventana.blit(nuevo_record, nuevo_record.get_rect(center=(LIENZO_ANCHO//2, 250)))
 
         # mostramos precision
         precision = self.fuente.render(
