@@ -8,8 +8,6 @@ def validar_encabezado(linea, num_linea, encabezados):
 
     if encabezado in encabezados:
         raise ValueError(f"Linea {num_linea}: Encabezado '{encabezado}' repetido.")
-    if encabezado not in ("cancion", "beats"):
-        raise ValueError(f"Linea {num_linea}: Encabezado '{encabezado}' invalido.")
     if contenido == "":
         raise ValueError(f"Linea {num_linea}: Encabezado '{encabezado}' vacio.")
     
@@ -52,7 +50,7 @@ def validar_beats(contenido, num_linea):
         
         if beat < 0:
             raise ValueError(f"Linea {num_linea}: Los beats no deben ser negativos.")
-        if beat <= beats[-1]:
+        if beats != [] and beat <= beats[-1]:
             raise ValueError(f"Linea {num_linea}: Los beats estan desordenados.")
         beats.append(beat)
     if len(beats) < 2:
@@ -60,10 +58,11 @@ def validar_beats(contenido, num_linea):
 
     return beats
         
-def validar_nivl(ruta_archivo):
+def cargar_validar_nivl(ruta_archivo):
     encabezados = {}
-    brats = []
+    beats = []
     notas = []
+    ultima_nota = {}
     comenzaron_notas = False
 
     with open(ruta_archivo, "r", encoding="utf-8") as nivel:
@@ -71,7 +70,7 @@ def validar_nivl(ruta_archivo):
         for linea in nivel:
             num_linea += 1
             linea = linea.strip()
-            if linea[0] == "#":
+            if linea.startswith("#"):
                 if comenzaron_notas:
                     raise ValueError(f"Linea {num_linea}: Hay un encabezado en una linea incorrecta.")
                 
@@ -89,22 +88,20 @@ def validar_nivl(ruta_archivo):
                 if notas != []:
                     if tiempo < notas[-1][0]:
                         raise ValueError(f"Linea {num_linea}: Las notas estan desordenadas.")
-                    for nota_anterior in notas:
-                        if carril == nota_anterior[1]:
-                            if tiempo == nota_anterior[0]:
-                                raise ValueError(f"Linea {num_linea}: Notas repetidas.")
-                            if tiempo < round(nota_anterior[0] + nota_anterior[2], 3):
-                                raise ValueError(f"Linea {num_linea}: Una nota empiza durante una nota larga del mismo carril.")
+                    if carril in ultima_nota:
+                        tiempo_anterior, fin_anterior = ultima_nota[carril] 
+                        if tiempo == tiempo_anterior:
+                            raise ValueError(f"Linea {num_linea}: Notas repetidas.")
+                        if tiempo < fin_anterior:
+                            raise ValueError(f"Linea {num_linea}: Una nota empiza durante una nota larga del mismo carril.")
 
                 notas.append((tiempo, carril, duracion))
+                ultima_nota[carril] = (tiempo, round(tiempo + duracion, 3))
 
     if notas == []:
         raise ValueError(f"El archivo no tiene notas")
     for clave in ("cancion", "beats"):
         if clave not in encabezados:
-            raise ValueError(f"Linea {num_linea}: Falta el encabezado '{clave}'.")
+            raise ValueError(f"Falta el encabezado '{clave}'.")
 
     return encabezados["cancion"], beats, notas
-
-if __name__ == "__main__":
-    pass
