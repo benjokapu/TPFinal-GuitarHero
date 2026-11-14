@@ -24,7 +24,7 @@ def recortar_notas(notas):
     notas_recortadas= []
     for i, nota in enumerate(notas):
         tiempo, carril, duracion = nota
-        if duracion >= 0.1:
+        if duracion > 0:
             for s in range(i + 1, len(notas)):
                 siguiente_nota = notas[s]
                 if siguiente_nota[1] == carril:
@@ -32,7 +32,7 @@ def recortar_notas(notas):
                     if tiempo + duracion > margen:
                         duracion = margen - tiempo
                     break
-        else:
+        if duracion <= 0.1:
             duracion = 0
         notas_recortadas.append((tiempo, carril, round(duracion, 3)))
 
@@ -43,18 +43,24 @@ def filtrar_notas(notas_red):
     notas = recortar_notas(notas)
     return notas
 
+def obtener_beats(beats):
+    beats_texto = ""
+    for beat in beats:
+        beats_texto += f"{beat:.3f} "
+    beats_texto = beats_texto.strip() 
+
+    return beats_texto
+
 def guardar_nivel(ruta_guardado, ruta_cancion, beats, notas):
-    try:
-        with open(f"{ruta_guardado}", "x") as nivel:
-            nivel.write(f"# cancion: {ruta_cancion}\n")
-            nivel.write(f"# beats: {beats}")
-            for tiempo, carril, duracion in notas: #Puse el \n al principio porque la consigna pedia que no quedaran lineas vacias, y si ponia el \n al final me quedaba una fila vacia
-                if duracion > 0:
-                    nivel.write(f"\n{tiempo:.3} {carril} {duracion:.3}")
-                else:
-                    nivel.write(f"\n{tiempo:.3} {carril}")
-    except FileNotFoundError:
-        pass
+    beats_texto = obtener_beats(beats)
+    with open(f"{ruta_guardado}", "x") as nivel:
+        nivel.write(f"# cancion: {ruta_cancion}\n")
+        nivel.write(f"# beats: {beats_texto}")
+        for tiempo, carril, duracion in notas: #Puse el \n al principio porque la consigna pedia que no quedaran lineas vacias, y si ponia el \n al final me quedaba una fila vacia
+            if duracion > 0:
+                nivel.write(f"\n{tiempo:.3f} {carril} {duracion:.3f}")
+            else:
+                nivel.write(f"\n{tiempo:.3f} {carril}")
 
 def generar_nivel(ruta_cancion, ruta_guardado):
     cancion_red = autochart.generar(ruta_cancion)
