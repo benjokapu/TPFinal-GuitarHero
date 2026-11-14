@@ -9,10 +9,10 @@ from interfaz.pantalla import Pantalla
 from niveles.golpes import generar_golpes
 from niveles.cascada import generar_dificultades
 from interfaz.pausa import Pausa
-from interfaz.constantes import (FONDO_OSCURO, COLORES_CARRIL,
+from interfaz.constantes import (FONDO_OSCURO, COLORES_CARRIL, TEXTOS_RESULTADOS,
                                  LIENZO_ANCHO, ANCHO_CARRIL, Y_LINEA, LIENZO_ALTO,
                                  COLOR_TEXTO, TIEMPO_CAIDA, RADIO_NOTA, TECLAS_CARRIL,
-                                 CARRILES_POR_DIFICULTAD, COLOR_RESALTADO)
+                                 CARRILES_POR_DIFICULTAD, COLOR_RESALTADO, DURACION_TEXTO)
 
 from interfaz.reloj_cancion import RelojCancion
 from ValidarNivel import validar_nivl
@@ -96,6 +96,10 @@ class Partida(Pantalla):
         # aproximacion de cuando termina la cancion
         self.duracion = beats[-1]
 
+        # resultados que se estan mostrando
+        # [resultados, carril, seugndos que le quedan]
+        self.textos = []
+
         # declaramos reloj al final para que durante la cuenta regresiva no se cuente
         # como tiempo de cancion
         self.reloj = RelojCancion()
@@ -120,6 +124,18 @@ class Partida(Pantalla):
         
         # motor detecta las notas falladas mientras pasa el tiempo
         self.motor.actualizar(t)
+
+        # cada resultado nuevo del motor se convierte en texto que se desvance
+        for resultado, carril in self.motor.eventos:
+            self.textos.append([resultado, carril, DURACION_TEXTO])
+        # vaciamos los eventos para no mostrarlos dos veces
+        self.motor.eventos.clear()
+
+        # animacion
+        for texto in self.textos:
+            texto[2] -= dt
+        # guardamos los textos que no se temrinaron de desvanecer
+        self.textos = [texto for texto in self.textos if texto[2] > 0]
 
         if self.motor.perdio() or self.motor.termino():
             pygame.mixer.music.stop()
@@ -201,6 +217,17 @@ class Partida(Pantalla):
             if fraccion_restante >= 0:
                 y = Y_LINEA * (1 - fraccion_restante)
                 pygame.draw.circle(ventana, COLORES_CARRIL[carril], (x, y), RADIO_NOTA)
+
+        # resultados sobre cada carril
+        # se desvanece con alpha arrancando en 255 hasta 0
+        for resultado, carril, restante in self.textos:
+            texto, color = TEXTOS_RESULTADOS[resultado]
+            imagen = self.fuente.render(
+                texto, True, color
+            )
+            imagen.set_alpha(int(255 * restante / DURACION_TEXTO))
+            x = self.carriles[carril].centerx
+            ventana.blit(imagen, imagen.get_rect(center=(x, Y_LINEA - 80)))
 
         # cuenta regresiva, mientras t sea negativo faltan esos segundos
         # ceil redondea hacia arriba

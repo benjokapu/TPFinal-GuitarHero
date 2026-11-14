@@ -35,7 +35,9 @@ class MotorProvisorio:
         self.t = 0
 
     def apretar(self, carril, t):
-        pass
+        # prueba
+        self.eventos.append(("perfecto", carril))
+        
 
     def soltar(self, carril, t):
         pass

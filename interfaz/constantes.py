@@ -30,3 +30,12 @@ CARPETA_CHARTS = "charts"
 TECLAS_CARRIL = [pygame.K_a, pygame.K_s, pygame.K_d, pygame.K_f, pygame.K_g]
 
 CARRILES_POR_DIFICULTAD = {"facil": 3, "medio": 4, "dificil": 5, "experto": 5}
+
+# textos que aparecen sobre el carril al juzgarlo
+TEXTOS_RESULTADOS = {
+    "perfecto": ("¡PERFECTO!", (57, 255, 20)),
+    "bien": ("BIEN", (255, 240, 31)),
+    "fallada": ("Fallada", (255, 140, 0)),
+    "nota falsa": ("FALSA", (255, 140, 0)),
+}
+DURACION_TEXTO = 0.5   # segundos que tarda en desvanecerse
