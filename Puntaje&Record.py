@@ -3,7 +3,7 @@ from datetime import datetime
 
 def obtener_record(cancion, dificultad):
     record = 0
-    with open("puntajes.csv", "r") as p:
+    with open("puntajes.csv", "r", newline="") as p:
         lector = csv.reader(p)
         next(lector, None)
         for fila in lector:
