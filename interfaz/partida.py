@@ -12,10 +12,11 @@ from interfaz.pausa import Pausa
 from interfaz.constantes import (CARPETA_CHARTS, FONDO_OSCURO, COLORES_CARRIL,
                                  LIENZO_ANCHO, ANCHO_CARRIL, Y_LINEA, LIENZO_ALTO,
                                  COLOR_TEXTO, TIEMPO_CAIDA, RADIO_NOTA, TECLAS_CARRIL,
-                                 CARRILES_POR_DIFICULTAD)
+                                 CARRILES_POR_DIFICULTAD, COLOR_RESALTADO)
 
 from interfaz.reloj_cancion import RelojCancion
 from ValidarNivel import validar_nivl
+from interfaz.funciones_provisorias import MotorProvisorio, record
 
 def golpes_a_notas(golpes):
     '''
@@ -88,6 +89,13 @@ class Partida(Pantalla):
             x = x_inicio + i * ANCHO_CARRIL
             self.carriles.append(pygame.Rect(x, 0, ANCHO_CARRIL, Y_LINEA))
         
+        # motor de juego. juzgar las teclas y llevar puntaje, combo y energia
+        self.motor = MotorProvisorio(self.notas)
+        # record de esta cancion en esta dificultad para el HUD
+        self.record = record(os.path.basename(self.ruta), self.dificultad)
+        # aproximacion de cuando termina la cancion
+        self.duracion = beats[-1]
+
         # declaramos reloj al final para que durante la cuenta regresiva no se cuente
         # como tiempo de cancion
         self.reloj = RelojCancion()
@@ -109,6 +117,9 @@ class Partida(Pantalla):
         if t >=0 and not self.musica_empezo:
             pygame.mixer.music.play()
             self.musica_empezo = True
+        
+        # motor detecta las notas falladas mientras pasa el tiempo
+        self.motor.actualizar(t)
         
         # Para evita quedar siempre en la pausa si se pausa una vez la partida
         # reiniciamos el valor de self.siguiente cada vez que actualizamos
@@ -165,6 +176,8 @@ class Partida(Pantalla):
             numero = self.fuente.render(str(math.ceil(-t)), True, COLOR_TEXTO)
             ventana.blit(numero, numero.get_rect(center=(LIENZO_ANCHO // 2, LIENZO_ALTO // 2)))
 
+        self.dibujar_hud(ventana, t)
+
         
     def pausar(self):
         '''
@@ -183,13 +196,81 @@ class Partida(Pantalla):
     def manejar_evento(self, evento):
         '''
         Pausar partida con Escape
+        Las teclas de los carriles le avisan al motor cuando se aprietan
+        y cuando se sueltan
+
+        IN:
+            evento: pygame.event.Event, el evento de este frame
         '''
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
             self.pausar()
             self.siguiente = Pausa(self)
-    
-    def proyectar(self, x_cerca, p):
-        #calcular escala
-        #calcular x e y
-        #devolver x,y,escala
-        pass
+            return
+        # ignora todo lo que no sea presionar o soltar teclas
+        if evento.type not in (pygame.KEYDOWN, pygame.KEYUP):
+            return
+
+        # nos quedamos con solo las teclas correspondientes a la cantidad de carriles
+        # luego si el evento no pertenece a alguna de esas teclas volvemos
+        teclas_validas = TECLAS_CARRIL[:self.cantidad_carriles]
+        if evento.key not in teclas_validas:
+            return
+        
+        # la posicion de la tecla en la lista es el numero de carril
+        carril = teclas_validas.index(evento.key)
+        t = self.reloj.tiempo()
+        # avisarle al motor el instante en el que sucedio el evento
+        if evento.type == pygame.KEYDOWN:
+            self.motor.apretar(carril, t)
+        else:
+            self.motor.soltar(carril, t)
+        
+        # nota, usamos eventos en lugar de get_pressed porque el motor necesita
+        # saber el momento exacto en que se apreto, una sola vez, para ver si fue
+        # perfecto, bien o falso. get_pressed solo dice que esta apretada en cada
+        # frame, que solo nos sirve para dibujar botones
+
+    def dibujar_hud(self, ventana, t):
+        '''
+        Dibuja el HUD: la info de la partida a los costados de la pista
+        A la izquierda puntaje, record, combo, multiplicador
+        A la derecha la barra de energia y el tiempo que queda de cancion
+        Los valores los lee el motor asi que se actualizan solos
+
+        IN:
+            ventana: pygame.Surface, superficie donde se dibuja
+            t: float, tiempo actual de la cancion en segundos
+        '''
+        # columna izquierda, un texto debajo del otro
+        # cada uno 50 pixeles mas abajo
+        textos = [
+            f"PUNTAJE {self.motor.puntaje}",
+            f"RECORD {self.record}",
+            f"COMBO {self.motor.combo}",
+            f"x{self.motor.multiplicador}"
+        ]
+
+        for i, texto in enumerate(textos):
+            mensaje = self.fuente.render(
+                texto, True, COLOR_TEXTO
+            )
+            # topleft alinea todos por el borde izquierdo
+            ventana.blit(mensaje, mensaje.get_rect(topleft=(20, 20 + i * 50)))
+        
+        # barra de energia arriba a la derecha
+        rectangulo_x = LIENZO_ANCHO - 220
+        rectangulo_y = 30
+        ancho = 200
+        alto = 20
+        # recibe de parametro donde dibujar, color, rectangulo y grosor opcional
+        pygame.draw.rect(ventana, COLOR_TEXTO, (rectangulo_x, rectangulo_y, ancho, alto), 2)
+        # relleno es la energia actual, va de 0 a 100
+        # la barra va de 0 a ancho pixeles, energia / 100 es la fraccion llena
+        pygame.draw.rect(ventana, COLOR_RESALTADO,(rectangulo_x, rectangulo_y, ancho * self.motor.energia / 100, alto))
+
+        # usamos max y cero para que los segundos restantes jamas sean negativos
+        t_restante = max(0, int(self.duracion - t))
+        mensaje = self.fuente.render(
+            f"{t_restante // 60}:{(t_restante % 60):02d}", True, COLOR_TEXTO
+        )
+        ventana.blit(mensaje, mensaje.get_rect(topleft=(rectangulo_x, 70)))
