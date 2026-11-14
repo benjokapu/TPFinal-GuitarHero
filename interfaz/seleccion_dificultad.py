@@ -47,7 +47,11 @@ class SeleccionDificultad(Pantalla):
         elif evento.key in (pygame.K_UP, pygame.K_w):
             self.indice = (self.indice - 1) % len(self.dificultades)
         elif evento.key == pygame.K_RETURN:
-            self.siguiente = Partida(self.ruta, self.dificultades[self.indice])
+            # si el chart o el audio fallan mostramos error y no se cierra juego
+            try:
+                self.siguiente = Partida(self.ruta, self.dificultades[self.indice])
+            except Exception as e:
+                self.siguiente = Error(str(e))
         elif evento.key == pygame.K_ESCAPE:
             # lo importamos aca para evitar el import circular con menu.py y que tire ImportError
             from interfaz.menu import Menu

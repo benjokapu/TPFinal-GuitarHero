@@ -6,7 +6,7 @@ import os
 import pygame
 import math
 from interfaz.pantalla import Pantalla
-from niveles.golpes import dar_notas, generar_golpes
+from niveles.golpes import generar_golpes
 from niveles.cascada import generar_dificultades
 from interfaz.pausa import Pausa
 from interfaz.constantes import (CARPETA_CHARTS, FONDO_OSCURO, COLORES_CARRIL,
@@ -15,6 +15,7 @@ from interfaz.constantes import (CARPETA_CHARTS, FONDO_OSCURO, COLORES_CARRIL,
                                  CARRILES_POR_DIFICULTAD)
 
 from interfaz.reloj_cancion import RelojCancion
+from ValidarNivel import validar_nivl
 
 def golpes_a_notas(golpes):
     '''
@@ -53,8 +54,11 @@ class Partida(Pantalla):
         nombre_cancion = os.path.splitext(cancion_extension)[0]
         ruta_chart = os.path.join(CARPETA_CHARTS, nombre_cancion + ".txt")
         
-        # dar_notas devuelve las notas del experto y los beats de la cancion
-        notas_experto, beats = dar_notas(ruta_chart)
+        # validar_nivl lee el chart y verifica que respete el formato 
+        # si esta mal da error y la seleccion de dificultad muestra la pantalla de error
+        # devuelve (cancion, beats, notas), nombre de la cancion no se usa
+        _, beats, notas_experto = validar_nivl(ruta_chart)
+        
         # experto usa las notas tal cual sin cascada
         if self.dificultad == "experto":
             self.notas = notas_experto
