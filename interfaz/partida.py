@@ -160,15 +160,40 @@ class Partida(Pantalla):
         # desarmmos cada tupla de notas en sus 3 partes.
         for tiempo, carril, duracion in self.notas:
             # fraccion del recorrido que le falta a la nota
+            # 1 = recien aparece, 0 = esta en la linea de golpe
             fraccion_restante = (tiempo - t) / TIEMPO_CAIDA
-            # si todavia no aparecio o ya paso
-            if fraccion_restante < 0 or fraccion_restante > 1:
-                continue  
-            # si la fraccion es 1 queda arriba de todo, si es cero esta en la linea de golpe
-            y = Y_LINEA * (1 - fraccion_restante)
-            # centro del carril
+            
+            # todavia no aparecio
+            if fraccion_restante > 1:
+                continue
+
+            # ya paso todo: miramos el final de la nota
+            # para que la cola se siga viendo mientras pasa por la linea
+            if tiempo + duracion < t:
+                continue
+
             x = self.carriles[carril].centerx
-            pygame.draw.circle(ventana, COLORES_CARRIL[carril], (x,y), RADIO_NOTA)
+
+            # nota larga: la cola va desde la cabeza hasta el final de la nota
+            # el final se ubiva con su propio tiempo
+            if duracion > 0:
+                fraccion_final = (tiempo + duracion - t) / TIEMPO_CAIDA
+                
+                # si la cabeza ya paso la linea, la cola arranca en la linea
+                y_cabeza = min(Y_LINEA, Y_LINEA * (1 - fraccion_restante))
+
+                # si el final todavia no entro en pantalla la cola llega hasta arriba
+                y_final = max(0, Y_LINEA * (1 - fraccion_final))
+                ancho_cola = RADIO_NOTA
+
+                # rectangulo angosto centrado en el carril
+                pygame.draw.rect(ventana, COLORES_CARRIL[carril],
+                                 (x - ancho_cola / 2, y_final, ancho_cola, y_cabeza - y_final))
+                
+            # dibujamos la cabeza solo mientras no pase la linea de golpe
+            if fraccion_restante >= 0:
+                y = Y_LINEA * (1 - fraccion_restante)
+                pygame.draw.circle(ventana, COLORES_CARRIL[carril], (x, y), RADIO_NOTA)
 
         # cuenta regresiva, mientras t sea negativo faltan esos segundos
         # ceil redondea hacia arriba
