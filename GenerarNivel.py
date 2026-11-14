@@ -1,3 +1,4 @@
+import os
 import autochart
 
 def ordenar_y_eliminar_repetidas(salida_red):
@@ -32,7 +33,7 @@ def recortar_notas(notas):
                     if tiempo + duracion > margen:
                         duracion = margen - tiempo
                     break
-        if duracion <= 0.1:
+        if duracion < 0.1:
             duracion = 0
         notas_recortadas.append((tiempo, carril, round(duracion, 3)))
 
@@ -41,6 +42,7 @@ def recortar_notas(notas):
 def filtrar_notas(notas_red):
     notas = ordenar_y_eliminar_repetidas(notas_red)
     notas = recortar_notas(notas)
+    
     return notas
 
 def obtener_beats(beats):
@@ -52,9 +54,11 @@ def obtener_beats(beats):
     return beats_texto
 
 def guardar_nivel(ruta_guardado, ruta_cancion, beats, notas):
+    os.makedirs("charts", exist_ok=True)
+    
     beats_texto = obtener_beats(beats)
-    with open(f"{ruta_guardado}", "x") as nivel:
-        nivel.write(f"# cancion: {ruta_cancion}\n")
+    with open(f"{ruta_guardado}", "x", encoding="utf-8") as nivel:
+        nivel.write(f"# cancion: {ruta_cancion.strip(".wav")}\n")
         nivel.write(f"# beats: {beats_texto}")
         for tiempo, carril, duracion in notas: #Puse el \n al principio porque la consigna pedia que no quedaran lineas vacias, y si ponia el \n al final me quedaba una fila vacia
             if duracion > 0:
@@ -63,10 +67,15 @@ def guardar_nivel(ruta_guardado, ruta_cancion, beats, notas):
                 nivel.write(f"\n{tiempo:.3f} {carril}")
 
 def generar_nivel(ruta_cancion, ruta_guardado):
+    try:
+        with open(ruta_guardado, "r") as nivel:
+            return
+    except FileNotFoundError:
+        pass
+
     cancion_red = autochart.generar(ruta_cancion)
     notas = filtrar_notas(cancion_red.notas["experto"])
     guardar_nivel(ruta_guardado, ruta_cancion, cancion_red.beats, notas)
 
 if __name__ == "__main__":
-    notas = generar_nivel("ACDC - T.N.T..wav", "charts/ACDC - T.N.T..txt")
-    print(notas[:20])
+    pass
