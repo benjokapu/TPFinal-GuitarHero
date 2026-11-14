@@ -9,7 +9,7 @@ from interfaz.pantalla import Pantalla
 from niveles.golpes import generar_golpes
 from niveles.cascada import generar_dificultades
 from interfaz.pausa import Pausa
-from interfaz.constantes import (CARPETA_CHARTS, FONDO_OSCURO, COLORES_CARRIL,
+from interfaz.constantes import (FONDO_OSCURO, COLORES_CARRIL,
                                  LIENZO_ANCHO, ANCHO_CARRIL, Y_LINEA, LIENZO_ALTO,
                                  COLOR_TEXTO, TIEMPO_CAIDA, RADIO_NOTA, TECLAS_CARRIL,
                                  CARRILES_POR_DIFICULTAD, COLOR_RESALTADO)
@@ -18,6 +18,7 @@ from interfaz.reloj_cancion import RelojCancion
 from ValidarNivel import validar_nivl
 from interfaz.funciones_provisorias import MotorProvisorio, record
 from interfaz.resultados import Resultados
+from interfaz.biblioteca import ruta_chart as ruta_del_chart
 
 def golpes_a_notas(golpes):
     '''
@@ -51,10 +52,8 @@ class Partida(Pantalla):
         self.ruta = ruta
         self.dificultad = dificultad
 
-        # el chart se llama igual que la cancion pero con .txt
-        cancion_extension = os.path.basename(self.ruta)
-        nombre_cancion = os.path.splitext(cancion_extension)[0]
-        ruta_chart = os.path.join(CARPETA_CHARTS, nombre_cancion + ".txt")
+        # el chart se llama igual que la cancion pero con .txt, en la carpeta de charts
+        ruta_chart = ruta_del_chart(self.ruta)
         
         # validar_nivl lee el chart y verifica que respete el formato 
         # si esta mal da error y la seleccion de dificultad muestra la pantalla de error

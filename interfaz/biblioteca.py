@@ -4,6 +4,7 @@ y aquellas que no tienen genero en 'Sin Género'. Si no
 hubiera ninguna sin genero, esa opcion no estaria disponible
 '''
 import os
+from interfaz.constantes import CARPETA_CHARTS
 
 def es_wav(ruta: str) -> bool:
     '''
@@ -60,6 +61,19 @@ def leer_canciones(carpeta_canciones='canciones') -> dict:
         generos["Sin Género"] = canciones_sueltas
     
     return generos
+
+def ruta_chart(ruta_cancion):
+    '''
+    Devueve donde esta o donde se guarda el chart de una cancion
+    el mismo nombre con .txt, en la carpeta de charts
+
+    IN:
+        ruta_cancion: str, ruta del .wav
+    OUT:
+        str, ruta del .txt
+    '''
+    nombre = os.path.splitext(os.path.basename(ruta_cancion))[0]
+    return os.path.join(CARPETA_CHARTS, nombre + ".txt")
     
 if __name__ == "__main__":
     resultado = leer_canciones("prueba_canciones")

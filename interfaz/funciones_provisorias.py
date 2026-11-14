@@ -31,7 +31,7 @@ class MotorProvisorio:
         self.multiplicador = 1
         self.energia = 50
         self.eventos = []
-        self.fin = 5   # notas[-1][0] + 1.5 if notas else 0
+        self.fin = notas[-1][0] + 1.5 if notas else 0
         self.t = 0
 
     def apretar(self, carril, t):

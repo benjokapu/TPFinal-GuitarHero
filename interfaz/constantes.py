@@ -24,7 +24,7 @@ RADIO_NOTA = 25
 
 Y_LINEA = 600        # altura de la linea de golpe
 ANCHO_CARRIL = 80    # ancho de carril en pixeles
-CARPETA_CHARTS = "charts_ejemplo"
+CARPETA_CHARTS = "charts"
 
 # tecla de cada carril
 TECLAS_CARRIL = [pygame.K_a, pygame.K_s, pygame.K_d, pygame.K_f, pygame.K_g]
