@@ -17,6 +17,7 @@ from interfaz.constantes import (CARPETA_CHARTS, FONDO_OSCURO, COLORES_CARRIL,
 from interfaz.reloj_cancion import RelojCancion
 from ValidarNivel import validar_nivl
 from interfaz.funciones_provisorias import MotorProvisorio, record
+from interfaz.resultados import Resultados
 
 def golpes_a_notas(golpes):
     '''
@@ -120,6 +121,13 @@ class Partida(Pantalla):
         
         # motor detecta las notas falladas mientras pasa el tiempo
         self.motor.actualizar(t)
+
+        if self.motor.perdio() or self.motor.termino():
+            pygame.mixer.music.stop()
+            nombre_cancion = os.path.basename(self.ruta)
+            self.siguiente = Resultados(nombre_cancion, self.dificultad, 
+                                        self.motor.estadisticas(), self.record,
+                                        self.motor.perdio())
         
         # Para evita quedar siempre en la pausa si se pausa una vez la partida
         # reiniciamos el valor de self.siguiente cada vez que actualizamos

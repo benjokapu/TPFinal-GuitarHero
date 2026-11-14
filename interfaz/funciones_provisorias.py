@@ -22,7 +22,7 @@ def record(cancion, dificultad):
 class MotorProvisorio:
     '''
     Provisorio (parte 3): tiene los mismos atributos y métodos que el
-    motor real, pero no juzga nada.
+    motor real, pero no juzga nada. Termina 1.5 s después de la última nota.
     '''
 
     def __init__(self, notas):
@@ -30,24 +30,28 @@ class MotorProvisorio:
         self.combo = 0
         self.multiplicador = 1
         self.energia = 50
-        self.eventos = []          # resultados recientes: (resultado, carril)
+        self.eventos = []
+        self.fin = 5   # notas[-1][0] + 1.5 if notas else 0
+        self.t = 0
 
     def apretar(self, carril, t):
-        '''Se apretó la tecla del carril en el tiempo t de la canción.'''
         pass
 
     def soltar(self, carril, t):
-        '''Se soltó la tecla del carril en el tiempo t de la canción.'''
         pass
 
     def actualizar(self, t):
-        '''Avanza al tiempo t: el real detecta acá las notas falladas.'''
-        pass
+        self.t = t
 
     def perdio(self):
-        '''True si la energía llegó a 0.'''
         return False
 
     def termino(self):
-        '''True si ya no quedan notas por juzgar y terminó la canción.'''
-        return False
+        return self.t > self.fin
+
+    def estadisticas(self):
+        '''Con las mismas claves que el estado del motor de la parte 3.'''
+        return {"puntaje": self.puntaje, "perfectos": 0, "bien": 0,
+                "falladas": 0, "falsas": 0, "combo_max": 0,
+                "largas_completadas": 0, "largas_total": 0,
+                "precision": 0.0, "estrellas": 1}
