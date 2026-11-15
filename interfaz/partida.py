@@ -17,7 +17,7 @@ from interfaz.constantes import (COLORES_CARRIL, TEXTOS_RESULTADOS, FONDO_OSCURO
 
 from interfaz.reloj_cancion import RelojCancion
 from ValidarNivel import cargar_validar_nivl
-from interfaz.funciones_provisorias import MotorProvisorio
+from motor import Motor
 from Puntajes import obtener_record, guardar_puntaje
 from interfaz.resultados import Resultados
 from interfaz.biblioteca import ruta_chart as ruta_del_chart
@@ -101,7 +101,7 @@ class Partida(Pantalla):
         self.fondo = cargar_fondo(FONDO_PARTIDA)
 
         # motor de juego. juzgar las teclas y llevar puntaje, combo y energia
-        self.motor = MotorProvisorio(self.notas)
+        self.motor = Motor(self.notas)
         # record de esta cancion en esta dificultad para el HUD
         self.record = obtener_record(os.path.basename(self.ruta), self.dificultad)
         # aproximacion de cuando termina la cancion
@@ -385,7 +385,7 @@ class Partida(Pantalla):
         elif self.motor.energia < 60:
             color = (255, 220, 40)
         else:
-            color = COLOR_RESALTADO
+            color = (57, 220, 80)
         
         # relleno es la misma barra pero con el ancho dependiendo de la energia
         # la fraccion va entre 0 y 1
@@ -399,7 +399,7 @@ class Partida(Pantalla):
         # tiempo que queda, max con 0 para que nunca sea negativo
         self.escribir(ventana, self.fuente_chica, "TIEMPO", COLOR_BORDE_PISTA, x, 98)
         # max para evitar segundos restantes negativo
-        t_restante = max(0, int(self.duracion - t))
+        t_restante = max(0, int(self.duracion - max(0, t)))
         
         self.escribir(ventana, self.fuente_grande, f"{t_restante // 60}:{t_restante % 60:02d}",
                       COLOR_TEXTO, x - 2, 118)

@@ -17,7 +17,7 @@ COLORES_CARRIL = [
     (255, 140, 0),   # naranja neon
 ]
 COLOR_TEXTO = (233, 224, 210)
-COLOR_RESALTADO = (57, 255, 20)
+COLOR_RESALTADO = (40, 170, 255)   # celeste intenso
 S_PREVIOS_CANCION = 3
 
 TIEMPO_CAIDA = 1.5   # segundos que tarda una nota en bajar
@@ -31,10 +31,11 @@ CARPETA_CHARTS = "charts"
 TECLAS_CARRIL = [pygame.K_a, pygame.K_s, pygame.K_d, pygame.K_f, pygame.K_g]
 
 CARRILES_POR_DIFICULTAD = {"facil": 3, "medio": 4, "dificil": 5, "experto": 5}
+NOMBRES_DIFICULTAD = {"facil": "Fácil", "medio": "Medio", "dificil": "Difícil", "experto": "Experto"}
 
 # textos que aparecen sobre el carril al juzgarlo
 TEXTOS_RESULTADOS = {
-    "perfecto": ("¡PERFECTO!", (57, 255, 20)),
+    "perfecto": ("¡PERFECTO!", (110, 255, 200)),
     "bien": ("BIEN", (255, 240, 31)),
     "fallada": ("FALLADA", (255, 49, 49)),
     "nota falsa": ("FALSA", (255, 140, 0)),

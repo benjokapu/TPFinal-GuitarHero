@@ -5,7 +5,7 @@ o perder una partida, y vuelve al menu
 import os
 import pygame
 from interfaz.pantalla import Pantalla
-from interfaz.constantes import (COLOR_TEXTO, LIENZO_ANCHO, COLOR_RESALTADO, FONDO_MENU, FUENTE)
+from interfaz.constantes import (COLOR_TEXTO, LIENZO_ANCHO, COLOR_RESALTADO, FONDO_MENU, FUENTE, NOMBRES_DIFICULTAD)
 from interfaz.fondos import cargar_fondo, dibujar_panel
 
 
@@ -96,7 +96,7 @@ class Resultados(Pantalla):
 
         # mostramos dificultad
         cancion_dificultad = self.fuente_chica.render(
-            f"Cancion: {os.path.splitext(self.cancion)[0]}  |  Dificultad: {self.dificultad}", True, COLOR_TEXTO
+            f"Cancion: {os.path.splitext(self.cancion)[0]}  |  Dificultad: {NOMBRES_DIFICULTAD[self.dificultad]}", True, COLOR_TEXTO
         )
         ventana.blit(cancion_dificultad, cancion_dificultad.get_rect(center=(LIENZO_ANCHO//2, 150)))
 
@@ -104,20 +104,20 @@ class Resultados(Pantalla):
         puntaje = self.fuente.render(
             f"PUNTAJE {self.estadisticas['puntaje']}", True, COLOR_TEXTO
         )
-        ventana.blit(puntaje, puntaje.get_rect(center=(LIENZO_ANCHO//2, 220)))
+        ventana.blit(puntaje, puntaje.get_rect(center=(LIENZO_ANCHO//2, 200)))
         
         # si rompio el record de la dificultad mostramos mensaje
         if self.estadisticas["puntaje"] > self.record_anterior:
             nuevo_record = self.fuente_chica.render(
                 "¡NUEVO RÉCORD!", True, COLOR_TEXTO
             )
-            ventana.blit(nuevo_record, nuevo_record.get_rect(center=(LIENZO_ANCHO//2, 250)))
+            ventana.blit(nuevo_record, nuevo_record.get_rect(center=(LIENZO_ANCHO//2, 245)))
 
         # mostramos precision
         precision = self.fuente.render(
             f"Precisión: {(self.estadisticas['precision'] * 100):.1f}%", True, COLOR_TEXTO
         )
-        ventana.blit(precision, precision.get_rect(center=(LIENZO_ANCHO//2, 280)))
+        ventana.blit(precision, precision.get_rect(center=(LIENZO_ANCHO//2, 290)))
 
         # estrellas solo si no perdio, llenas segun la cantidad y vacias el resto
         if not self.perdio:
@@ -125,7 +125,7 @@ class Resultados(Pantalla):
             estrellas = self.fuente.render(
                 "*" * cantidad + "-" * (5 - cantidad), True, COLOR_RESALTADO
             )
-            ventana.blit(estrellas, estrellas.get_rect(center=(LIENZO_ANCHO//2, 340)))
+            ventana.blit(estrellas, estrellas.get_rect(center=(LIENZO_ANCHO//2, 345)))
 
         # contadores de aciertos
         e = self.estadisticas

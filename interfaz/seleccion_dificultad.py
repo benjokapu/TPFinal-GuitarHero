@@ -7,7 +7,7 @@ import pygame
 from interfaz.pantalla import Pantalla
 from Puntajes import obtener_record
 from interfaz.constantes import (COLOR_TEXTO, COLOR_RESALTADO,
-                                LIENZO_ANCHO, FONDO_MENU, FUENTE)
+                                LIENZO_ANCHO, FONDO_MENU, FUENTE, NOMBRES_DIFICULTAD)
 from interfaz.error import Error
 from interfaz.partida import Partida
 from interfaz.biblioteca import ruta_chart
@@ -106,12 +106,15 @@ class SeleccionDificultad(Pantalla):
         )
         ventana.blit(mensaje, mensaje.get_rect(center=(LIENZO_ANCHO//2, 80)))
 
+        # dos columnas con el nombre alineado a la izquierda y el record a la derecha
+        izquierda = panel.left + 50
+        derecha = panel.right - 50
         for i, dificultad in enumerate(self.dificultades):
-            texto = f"{dificultad}   RÉCORD {self.records[dificultad]}"
             color = COLOR_RESALTADO if i == self.indice else COLOR_TEXTO
-            mensaje_ = self.fuente.render(
-                texto, True, color
-            )
-            ventana.blit(mensaje_, mensaje_.get_rect(center=(LIENZO_ANCHO//2, 220 + i * 60)))
+            y = 220 + i * 60
 
+            nombre = self.fuente.render(NOMBRES_DIFICULTAD[dificultad], True, color)
+            ventana.blit(nombre, nombre.get_rect(midleft=(izquierda, y)))
 
+            record = self.fuente.render(f"RÉCORD {self.records[dificultad]}", True, color)
+            ventana.blit(record, record.get_rect(midright=(derecha, y)))
