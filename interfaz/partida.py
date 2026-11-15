@@ -17,7 +17,7 @@ from interfaz.constantes import (COLORES_CARRIL, TEXTOS_RESULTADOS, FONDO_OSCURO
 
 from interfaz.reloj_cancion import RelojCancion
 from ValidarNivel import cargar_validar_nivl
-from interfaz.funciones_provisorias import MotorProvisorio
+from motor import Motor
 from Puntajes import obtener_record, guardar_puntaje
 from interfaz.resultados import Resultados
 from interfaz.biblioteca import ruta_chart as ruta_del_chart
@@ -101,7 +101,7 @@ class Partida(Pantalla):
         self.fondo = cargar_fondo(FONDO_PARTIDA)
 
         # motor de juego. juzgar las teclas y llevar puntaje, combo y energia
-        self.motor = MotorProvisorio(self.notas)
+        self.motor = Motor(self.notas)
         # record de esta cancion en esta dificultad para el HUD
         self.record = obtener_record(os.path.basename(self.ruta), self.dificultad)
         # aproximacion de cuando termina la cancion
