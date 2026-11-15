@@ -2,16 +2,15 @@ def validar_encabezado(linea, num_linea, encabezados):
     if ":" not in linea:
         raise ValueError(f"Linea {num_linea}: Encabezado sin ':'.")
     
-    encabezado, contenido = linea[1:].split(":")
+    encabezado, contenido = linea[1:].split(":", 1)
     encabezado = encabezado.strip().lower()
     contenido = contenido.strip()
 
     if encabezado in encabezados:
         raise ValueError(f"Linea {num_linea}: Encabezado '{encabezado}' repetido.")
-    if encabezado not in ("cancion", "beats"):
-        raise ValueError(f"Linea {num_linea}: Encabezado '{encabezado}' invalido.")
     if contenido == "":
         raise ValueError(f"Linea {num_linea}: Encabezado '{encabezado}' vacio.")
+    
     encabezados[encabezado] = contenido
 
     return encabezado, contenido
@@ -51,24 +50,27 @@ def validar_beats(contenido, num_linea):
         
         if beat < 0:
             raise ValueError(f"Linea {num_linea}: Los beats no deben ser negativos.")
+        if beats != [] and beat <= beats[-1]:
+            raise ValueError(f"Linea {num_linea}: Los beats estan desordenados.")
         beats.append(beat)
-    if len(beats) == 0:
-        raise ValueError(f"Linea {num_linea}: La cancion no tiene beats.")
+    if len(beats) < 2:
+        raise ValueError(f"Linea {num_linea}: La cancion no tiene beats suficientes.")
 
     return beats
         
-def validar_nivl(ruta_archivo):
+def cargar_validar_nivl(ruta_archivo):
     encabezados = {}
+    beats = []
     notas = []
-    nota_anterior = {}
+    ultima_nota = {}
     comenzaron_notas = False
 
-    with open(ruta_archivo, "r") as nivel:
+    with open(ruta_archivo, "r", encoding="utf-8") as nivel:
         num_linea = 0
         for linea in nivel:
             num_linea += 1
             linea = linea.strip()
-            if linea[0] == "#":
+            if linea.startswith("#"):
                 if comenzaron_notas:
                     raise ValueError(f"Linea {num_linea}: Hay un encabezado en una linea incorrecta.")
                 
@@ -86,19 +88,20 @@ def validar_nivl(ruta_archivo):
                 if notas != []:
                     if tiempo < notas[-1][0]:
                         raise ValueError(f"Linea {num_linea}: Las notas estan desordenadas.")
-                    for nota_anterior in notas:
-                        if tiempo == nota_anterior[0] and carril == nota_anterior[1]:
+                    if carril in ultima_nota:
+                        tiempo_anterior, fin_anterior = ultima_nota[carril] 
+                        if tiempo == tiempo_anterior:
                             raise ValueError(f"Linea {num_linea}: Notas repetidas.")
-                        if tiempo < round(nota_anterior[0] + nota_anterior[2], 3):
+                        if tiempo < fin_anterior:
                             raise ValueError(f"Linea {num_linea}: Una nota empiza durante una nota larga del mismo carril.")
 
                 notas.append((tiempo, carril, duracion))
+                ultima_nota[carril] = (tiempo, round(tiempo + duracion, 3))
 
     if notas == []:
         raise ValueError(f"El archivo no tiene notas")
+    for clave in ("cancion", "beats"):
+        if clave not in encabezados:
+            raise ValueError(f"Falta el encabezado '{clave}'.")
 
     return encabezados["cancion"], beats, notas
-
-if __name__ == "__main__":
-    cancion, beats, notas = validar_nivl("charts_ejemplo/Hitman.txt")
-    print(cancion, len(beats), len(notas))
