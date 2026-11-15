@@ -4,7 +4,7 @@ Carga de las imagenes de fondo de las pantallas
 import pygame
 from interfaz.constantes import LIENZO_ANCHO, LIENZO_ALTO, COLOR_BORDE_PISTA
 
-def cargar_fondo(ruta, oscuridad=0):
+def cargar_fondo(ruta: str, oscuridad: int=0) -> pygame.Surface:
     '''
     Carga una imagen y la escala al tamaño del lienzo. Si oscuridad es
     mayor a 0 le pega encima un negro semitransparente para que se lea mejor el texto
@@ -24,16 +24,18 @@ def cargar_fondo(ruta, oscuridad=0):
     imagen.blit(sombra, (0, 0))
     return imagen
 
-def dibujar_panel(ventana, rect):
+def dibujar_panel(ventana: pygame.Surface, rect: pygame.Rect) -> None:
     '''
     Dibuja un panel oscuro semitransparente con borde celeste redondeado
 
     IN:
         ventana: pygame.Surface donde se dibuja
         rect: pygame.Rect, posicion y tamaño del panel
+    OUT:
+        None
     '''
     # el negro de la capa no se ve por colorkey
-    # y lo que pintamos queda semtransparente (alpha)
+    # y lo que pintamos queda semitransparente (alpha)
     capa = pygame.Surface(rect.size)
     capa.set_colorkey((0, 0, 0))
     capa.set_alpha(190)

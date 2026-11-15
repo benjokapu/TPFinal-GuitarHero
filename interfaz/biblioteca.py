@@ -14,13 +14,13 @@ def es_wav(ruta: str) -> bool:
         ruta: str, ruta que queremos determinar si es o no cancion
     
     OUT:
-        bool
+        bool, si es_archivo y cancion o no
     '''
     es_archivo = os.path.isfile(ruta)
     es_cancion = ruta.lower().endswith(".wav")
     return es_archivo and es_cancion
 
-def leer_canciones(carpeta_canciones='canciones') -> dict:
+def leer_canciones(carpeta_canciones: str='canciones') -> dict:
     '''
     Devuelve un diccionario de generos, con una lista de canciones
     dentro de cada genero. Si hay canciones que no tienen genero, 
@@ -62,7 +62,7 @@ def leer_canciones(carpeta_canciones='canciones') -> dict:
     
     return generos
 
-def ruta_chart(ruta_cancion):
+def ruta_chart(ruta_cancion: str) -> str:
     '''
     Devuelve donde esta o donde se guarda el chart de una cancion
     el mismo nombre con .txt, en la carpeta de charts

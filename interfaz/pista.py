@@ -12,17 +12,17 @@ from interfaz.constantes import (X_FUGA, Y_FUGA, Y_LINEA, PERSPECTIVA, ANCHO_CAR
 FRACCION_LEJOS = 1
 FRACCION_CERCA = -0.12
 
-def proyectar(x_cerca, fraccion):
+def proyectar(x_cerca: float, fraccion: float) -> tuple:
     '''
     IN:
         x_cerca: float, x del punto sobre la linea de golpe
         fraccion: float, 0 en la linea de golpe, 1 donde aparecen las notas
     OUT:
-        (x, y, escala) en pantalla, escala 1 en la linea de golpe
+        tupla, (x, y, escala) en pantalla, escala 1 en la linea de golpe
     '''
     # la escala varia en funcion de la fraccion
     # a medida que es mas chica la fraccion, mas se va acercando a la linea de golpe
-    # y mas se va pareciando a la escala real = 1
+    # y mas se va pareciendo a la escala real = 1
     escala = 1 / (1 + PERSPECTIVA * fraccion)
 
     # en el parentesis sacamos distancia del punto al punto de fuga
@@ -33,30 +33,39 @@ def proyectar(x_cerca, fraccion):
     y = Y_FUGA + (Y_LINEA - Y_FUGA) * escala
     return x, y, escala
 
-def borde_carril(i, cantidad):
+def borde_carril(i: int, cantidad: int) -> float:
     '''
     obtener el borde izquierdo en pixeles de la coordenada x
-    del carril con indice i. cada i suma 80
+    del carril sobre la linea de golpe del carril con indice i
+    cada i suma un ANCHO_CARRIL
+
+    IN:
+        i: int, indice del carril
+        cantidad: int, cantidad de carriles
     '''
     # (i - cantidad / 2) cuantos carriles nos corremos desde el centro
     # lo pasamos a pixeles con ANCHO_CARRIL
     # y le sumamos X_FUGA para centrar la pista
     return X_FUGA + (i - cantidad / 2) * ANCHO_CARRIL
 
-def centro_carril(i, cantidad):
+def centro_carril(i: int, cantidad: int) -> float:
     '''
     x sobre la linea de golpe del centro del carril i
     es el borde izquierdo en x del carril mas medio carril
+
+    IN:
+        i: int, indice del carril
+        cantidad: int, cantidad de carriles
     '''
     return borde_carril(i, cantidad) + ANCHO_CARRIL / 2
 
-def dibujar_pista(ventana, cantidad, t, beats):
+def dibujar_pista(ventana: pygame.Surface, cantidad: int, t: float, beats: list) -> None:
     '''
     Dibuja el fondo oscuro de la pista, trastes que bajan con
     cada beat, lineas entre carriles y bordes
 
     IN:
-        ventana: pygame.surface.Surface donde se dibuja
+        ventana: pygame.Surface donde se dibuja
         cantidad: int, cantidad de carriles
         t: float, tiempo de la cancion en segundos
         beats: lista de floats, tiempos de los beats de la cancion
@@ -70,8 +79,8 @@ def dibujar_pista(ventana, cantidad, t, beats):
     x3, y2, _ = proyectar(derecha, FRACCION_CERCA)
     x4, _, _ = proyectar(izquierda, FRACCION_CERCA)
     capa = pygame.Surface((LIENZO_ANCHO, LIENZO_ALTO))
-    # necesitamos que el trapecio sea negro invisible
-    # lo que queda sin pintar no se ve y solo se pega a la figura
+    # necesitamos que solo se pegue el trapecio asi que lo negro de la capa
+    # es lo que queda sin pintar
     capa.set_colorkey((0,0,0)) 
     # hacemos la figura un poco transparente
     capa.set_alpha(210)

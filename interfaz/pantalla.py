@@ -2,8 +2,8 @@
 Clase base de todas las pantallas: 
 Cada pantalla hereda de Pantalla y redefine solo
 los metodos que necesita.
-
 '''
+import pygame     # para los typehints
 class Pantalla:
     '''
     Contrato comun a todas las pantallas del juego.
@@ -12,7 +12,7 @@ class Pantalla:
     Los metodos aca tienen un comportamiento por defecto que no
     hace nada.
     '''
-    def manejar_evento(self, evento):
+    def manejar_evento(self, evento: pygame.event.Event) -> None:
         ''' Reacciona a un evento de pygame.
         Las pantallas reaccionan a la entrada del jugador.
         Por defecto se ignora el evento.
@@ -23,7 +23,7 @@ class Pantalla:
             None'''
         pass
 
-    def actualizar(self, dt):
+    def actualizar(self, dt: float) -> 'Pantalla | None':
         '''Actualiza el estado de la pantalla y decide si hay que cambiarla.
         
         IN: 
@@ -33,7 +33,7 @@ class Pantalla:
         ''' 
         return None
     
-    def dibujar(self, ventana):
+    def dibujar(self, ventana: pygame.Surface) -> None:
         '''Dibuja la pantalla completa sobre la superficie recibida.
         Por defecto no dibuja nada.
         
