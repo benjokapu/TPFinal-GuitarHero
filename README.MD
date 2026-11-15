@@ -61,3 +61,6 @@ El bucle de 'main.py' no sabe en que pantalla esta. Le pasa los eventos, la actu
 ### Controles
 - Menus: flechas o W/A/S/D para desplazarse, ENter para elegir, Escape para retroceder
 - Partida: A, S, D, F, G (segun la dificultad). Escape para pausar
+
+#### Imagenes de Fondo
+Generadas con Google Gemini
