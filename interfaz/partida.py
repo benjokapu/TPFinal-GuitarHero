@@ -10,20 +10,21 @@ from niveles.golpes import generar_golpes
 from niveles.cascada import generar_dificultades
 from interfaz.pausa import Pausa
 from interfaz.constantes import (COLORES_CARRIL, TEXTOS_RESULTADOS, FONDO_OSCURO,
-                                 LIENZO_ANCHO, ANCHO_CARRIL, Y_LINEA, LIENZO_ALTO,
+                                 LIENZO_ANCHO, Y_LINEA, LIENZO_ALTO,
                                  COLOR_TEXTO, TIEMPO_CAIDA, RADIO_NOTA, TECLAS_CARRIL,
                                  CARRILES_POR_DIFICULTAD, COLOR_RESALTADO, DURACION_TEXTO,
                                  FONDO_PARTIDA, COLOR_BORDE_PISTA, FUENTE)
 
 from interfaz.reloj_cancion import RelojCancion
 from ValidarNivel import cargar_validar_nivl
-from interfaz.funciones_provisorias import MotorProvisorio, record
+from interfaz.funciones_provisorias import MotorProvisorio
+from Puntajes import obtener_record, guardar_puntaje
 from interfaz.resultados import Resultados
 from interfaz.biblioteca import ruta_chart as ruta_del_chart
 from interfaz.pista import proyectar, borde_carril, centro_carril, dibujar_pista
 from interfaz.fondos import cargar_fondo, dibujar_panel
 
-def golpes_a_notas(golpes):
+def golpes_a_notas(golpes: list) -> list:
     '''
     Convierte golpes en notas sueltas
     Un golpe con varios carriles se separa en una nota por carril
@@ -44,13 +45,15 @@ class Partida(Pantalla):
     La posicion de cada nota se calcula en cada frame a partir del tiempo
     de la cancion , asi las notas quedan siempre sincronizadas con la musica
     '''
-    def __init__(self, ruta, dificultad):
+    def __init__(self, ruta: str, dificultad: str) -> None:
         '''
         Carga notas y musica, y arma pista
 
         IN:
             ruta: str, ruta del .wav de la cancion
             dificultad: str, dificultad seleccionada por jugador
+        OUT:
+            None
         '''
         self.ruta = ruta
         self.dificultad = dificultad
@@ -58,7 +61,7 @@ class Partida(Pantalla):
         # el chart se llama igual que la cancion pero con .txt, en la carpeta de charts
         ruta_chart = ruta_del_chart(self.ruta)
         
-        # validar_nivl lee el chart y verifica que respete el formato 
+        # cargar_validar_nivl lee el chart y verifica que respete el formato 
         # si esta mal da error y la seleccion de dificultad muestra la pantalla de error
         # devuelve (cancion, beats, notas), nombre de la cancion no se usa
         _, beats, notas_experto = cargar_validar_nivl(ruta_chart)
@@ -90,7 +93,6 @@ class Partida(Pantalla):
         
         # x del centro de cada carril sobre la linea de golpe
         # de ahi salen las notas y los botones, proyectados en perspectiva
-        # antes lo haciamos con Rect, pero ahora estan inclinados los carriles
         self.centros = []
         for i in range(self.cantidad_carriles):
             self.centros.append(centro_carril(i, self.cantidad_carriles))
@@ -101,7 +103,7 @@ class Partida(Pantalla):
         # motor de juego. juzgar las teclas y llevar puntaje, combo y energia
         self.motor = MotorProvisorio(self.notas)
         # record de esta cancion en esta dificultad para el HUD
-        self.record = record(os.path.basename(self.ruta), self.dificultad)
+        self.record = obtener_record(os.path.basename(self.ruta), self.dificultad)
         # aproximacion de cuando termina la cancion
         self.duracion = beats[-1]
         # beats de la cancion para los trastes de la pista
@@ -111,11 +113,11 @@ class Partida(Pantalla):
         # [resultados, carril, segundos que le quedan]
         self.textos = []
 
-        # declaramos reloj al final para que durante la cuenta regresiva no se cuente
-        # como tiempo de cancion
+        # declaramos reloj al final para que durante la carga del chart
+        #  la musica y el fondo no se descuente de la uenta regresiva
         self.reloj = RelojCancion()
 
-    def actualizar(self, dt):
+    def actualizar(self, dt: float) -> Pantalla | None:
         '''
         Arranca la musica cuando termina la cuenta regresiva
         le pasa el tiempo al motor, anima los textos de resultado y
@@ -125,7 +127,7 @@ class Partida(Pantalla):
             dt: float, segundos desde el frame anterior, para desvanecer textos de resultado
         
         OUT:
-            pantalla siguiente (Pausa o Resultados) o None para quedarse
+            objeto tipo Pantalla, pantalla siguiente (Pausa o Resultados) o None para quedarse
         '''
         t = self.reloj.tiempo()
         # t llega a 0 cuando terminan los 3 segundos de cuenta regresiva
@@ -153,6 +155,13 @@ class Partida(Pantalla):
         if self.motor.perdio() or self.motor.termino():
             pygame.mixer.music.stop()
             nombre_cancion = os.path.basename(self.ruta)
+            
+            # guardar solo las partidas terminadas sin perder
+            if not self.motor.perdio():
+                estadisticas = self.motor.estadisticas()
+                guardar_puntaje(nombre_cancion, self.dificultad,
+                                estadisticas["puntaje"], estadisticas["precision"])
+            
             self.siguiente = Resultados(nombre_cancion, self.dificultad, 
                                         self.motor.estadisticas(), self.record,
                                         self.motor.perdio())
@@ -163,15 +172,17 @@ class Partida(Pantalla):
         self.siguiente = None
         return siguiente
     
-    def dibujar(self, ventana):
+    def dibujar(self, ventana: pygame.Surface) -> None:
         '''
         Dibuja la pista, las notas y cuenta regresiva. Ademas, botones,
         colas, textos de resultados y el HUD
         
         IN:
             ventana: pygame.Surface, superficie donde dibujamos el frame
+        OUT:
+            None
         '''
-        # pegamos imagen de fondo, ya no rellenamos con fondo oscuro
+        # pegamos imagen de fondo
         ventana.blit(self.fondo, (0, 0))
 
         # dibujamos pista en perspectiva con trastes al ritmo de los beats
@@ -183,7 +194,7 @@ class Partida(Pantalla):
         derecha = borde_carril(self.cantidad_carriles, self.cantidad_carriles)
         pygame.draw.line(ventana, COLOR_TEXTO, (izquierda, Y_LINEA), (derecha, Y_LINEA), 3)
 
-        # botones ahora son elipses sobre la linea de golpe para dar perspectiva
+        # botones son elipses sobre la linea de golpe para dar perspectiva
         # son mas anchas que altas porque la pista esta acostada
         # rellenas si su tecla esta apretada
         teclas = pygame.key.get_pressed()
@@ -254,21 +265,31 @@ class Partida(Pantalla):
         self.dibujar_hud(ventana, t)
 
         
-    def pausar(self):
+    def pausar(self) -> None:
         '''
         Congela t de la cancion y la partida
+
+        IN:
+            None
+        OUT:
+            None
         '''
         self.reloj.pausar()
         pygame.mixer.music.pause()
 
-    def reanudar(self):
+    def reanudar(self) -> None:
         '''
         Sigue desde donde se pauso
+
+        IN:
+            None
+        OUT:
+            None
         '''
         self.reloj.reanudar()
         pygame.mixer.music.unpause()
 
-    def manejar_evento(self, evento):
+    def manejar_evento(self, evento: pygame.event.Event) -> None:
         '''
         Pausar partida con Escape
         Las teclas de los carriles le avisan al motor cuando se aprietan
@@ -276,6 +297,8 @@ class Partida(Pantalla):
 
         IN:
             evento: pygame.event.Event, el evento de este frame
+        OUT:
+            None
         '''
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
             self.pausar()
@@ -305,7 +328,7 @@ class Partida(Pantalla):
         # perfecto, bien o falso. get_pressed solo dice que esta apretada en cada
         # frame, que solo nos sirve para dibujar botones
 
-    def dibujar_hud(self, ventana, t):
+    def dibujar_hud(self, ventana: pygame.Surface, t: float) -> None:
         '''
         Dibuja el HUD en dos paneles arriba, uno en cada esquina
         
@@ -316,6 +339,8 @@ class Partida(Pantalla):
         IN:
             ventana: pygame.Surface, superficie donde se dibuja
             t: float, tiempo actual de la cancion en segundos
+        OUT:
+            None
         '''
         # para info secundaria asi no compite con  los numeros
         gris = (160, 165, 190)
@@ -379,9 +404,19 @@ class Partida(Pantalla):
         self.escribir(ventana, self.fuente_grande, f"{t_restante // 60}:{t_restante % 60:02d}",
                       COLOR_TEXTO, x - 2, 118)
         
-    def escribir(self, ventana, fuente, texto, color, x, y):
+    def escribir(self, ventana: pygame.Surface, fuente: pygame.font.Font, texto: str, color: tuple, x: int, y: int) -> None:
         '''
         Escribe un texto con su esquina de arriba a la izquierda en (x, y)
+        
+        IN:
+            ventana: pygame.Surface, superficie donde se escribe
+            fuente: pygame.font.Font, fuente y tamaño del texto
+            texto: str, lo que se escribe
+            color: tuple, color, (r, g, b) del texto
+            x: int, posicion horizontal de la esquina a la izquierda
+            y: int, posicion vertical de la esquina a la izquierda
+        OUT:
+            None
         '''
         imagen = fuente.render(texto, True, color)
         ventana.blit(imagen, (x, y))

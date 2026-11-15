@@ -11,7 +11,7 @@ class Pausa(Pantalla):
     de continuar o volver al menu. Recibe la partida en curso y al continuar
     devuelve esa misma partida para no perder su estadp
     '''
-    def __init__(self, partida):
+    def __init__(self, partida: Pantalla) -> None:
         '''
         IN:
             partida: Partida, la partida en curso pausada
@@ -22,14 +22,14 @@ class Pausa(Pantalla):
         self.siguiente = None
         self.fuente = pygame.font.Font(FUENTE, 40)
     
-    def continuar(self):
+    def continuar(self) -> None:
         '''
         Reanuda la partida y vuelve a la misma
         '''
         self.partida.reanudar()
         self.siguiente = self.partida
 
-    def manejar_evento(self, evento):
+    def manejar_evento(self, evento: pygame.event.Event) -> None:
         '''
         Con las flechas o W/S cambia la opcion elegida
         con Return la ejecuta y con Escape continua la partida
@@ -55,16 +55,17 @@ class Pausa(Pantalla):
                 from interfaz.menu import Menu
                 self.siguiente = Menu()
 
-    def actualizar(self, dt):
+    def actualizar(self, dt: float) -> Pantalla | None:
         '''
         IN:
             dt: float, segundos desde el frame anterior (no lo usamos)
         OUT:
-            La partida actual si se continua, el menu si se sale o None para quedarnos en pausa
+            objeto de tipo Pantalla siendo la partida actual si se continua, 
+            el menu si se sale o None para quedarnos en pausa
         '''
         return self.siguiente
     
-    def dibujar(self, ventana):
+    def dibujar(self, ventana:pygame.Surface) -> None:
         '''
         Dibuja la partida congelada, un overlay oscuro semitransparente
         encima y las opciones de pausa

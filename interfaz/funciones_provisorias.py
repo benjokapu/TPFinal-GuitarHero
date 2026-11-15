@@ -5,20 +5,6 @@ parámetros que las reales; cuando estén, se borra este archivo y se
 cambian los imports.
 '''
 
-
-def record(cancion, dificultad):
-    '''
-    Provisoria (parte 1): siempre devuelve 0.
-
-    IN:
-        cancion: str, nombre del archivo de la canción (ej. "Hitman.wav").
-        dificultad: str, "facil", "medio", "dificil" o "experto".
-    OUT:
-        int, el récord de esa canción en esa dificultad.
-    '''
-    return 0
-
-
 class MotorProvisorio:
     '''
     Provisorio (parte 3): tiene los mismos atributos y métodos que el

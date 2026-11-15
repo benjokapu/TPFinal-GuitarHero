@@ -7,8 +7,19 @@ from interfaz.menu import Menu
 
 TAMANO_VENTANA = (LIENZO_ANCHO * ESCALA, LIENZO_ALTO * ESCALA)
 
-def main():
-    # ventana minima
+def main() -> None:
+    '''
+    Arranca el juego, crea la ventana, lienzo, reloj y corre el bucle principal
+    En cada frame mide tiempo, le paso los eventos a la pantalla actual, la
+    atualiza, cambia de pantalla si es necesario y la dibuja
+    Termina cuando se cierra la ventana
+
+    IN:
+        None
+    OUT:
+        None
+    '''
+    # inicializamos modulos de pygame
     pygame.init()
     # Superficie real que ve el jugador. Se crea una vez con set_mode
     ventana = pygame.display.set_mode(TAMANO_VENTANA)

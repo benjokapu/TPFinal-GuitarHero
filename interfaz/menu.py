@@ -15,7 +15,13 @@ class Menu(Pantalla):
     Menu del juego, muestra las canciones de las carpetas agrupadas por 
     genero y permite recorrerlas con las flechas y elegir una
     '''
-    def __init__(self, carpeta="canciones"):
+    def __init__(self, carpeta: str="canciones") -> None:
+        '''
+        IN: 
+            carpeta: str, ruta de la carpeta
+        OUT:
+            None
+        '''
         try:
             self.generos = leer_canciones(carpeta)
         except FileNotFoundError:
@@ -30,12 +36,10 @@ class Menu(Pantalla):
         # fondo del obelisco oscurecido para que se lea el texto
         self.fondo = cargar_fondo(FONDO_MENU, 110)
 
-    def manejar_evento(self, evento:pygame.event) -> None:
+    def manejar_evento(self, evento:pygame.event.Event) -> None:
         '''
-        Manejamos los eventos recibidos cuando se presiona una tecla
-        Nos interesa saber si la tecla presionada es igual a ciertas
-        de pygame para planificar como vamos a variar los colores segun
-        el indice de cancion en el que estemos colocados
+        Con las flechas o W/A/S/D cambia de cancion y de genero
+        con Enter el jugador eliga cancion y pasa a seleccion de dificultad
         IN:
             evento: pygame.Event, una tecla presionada por el jugador
         OUT:
@@ -47,14 +51,8 @@ class Menu(Pantalla):
         genero = self.nombres_generos[self.indice_genero]
         canciones = self.generos[genero]
 
-        # Usamos in para que el jugador elija moverse con las flechitas
-        # o con las letas w, s, a, d
-        # El modulo lo usamos porque x ejemplo si estamos parados en la
-        # cancion de indice 0, si vamos para arriba con las teclas tenemos
-        # que restarle uno al indice, pero estariamos en el indice -1 y si nos
-        # seguimos moviendo en esa direccion vamos a generar problemas y no se va
-        # a ver como que siempre tenemos una opcion marcada. Con el modulo
-        # vamos a quedar siempre en el indice contrario
+        # usamos in para que jugadr pueda moverse con flechas o W/S/A/D
+        # % hace que al pasarse de un extremo se vuelva al otro
         if evento.key in (pygame.K_DOWN, pygame.K_s):
             self.indice_cancion = (self.indice_cancion + 1) % len(canciones)
         elif evento.key in (pygame.K_UP, pygame.K_w):
@@ -68,24 +66,25 @@ class Menu(Pantalla):
         elif evento.key == pygame.K_RETURN:
             self.siguiente = SeleccionDificultad(canciones[self.indice_cancion])
     
-    def actualizar(self, dt):
+    def actualizar(self, dt: float) -> Pantalla | None:
         '''
+        IN:
+            dt: float, segundos de diferencia entre el frame pasado y el actual
         OUT:
-            self.siguiente: el siguiente estado, que va a ser el mismo que
-            tenemos declarado segun como funciona actualmente el codigo
+            la Pantalla SeleccionDificultad si se apreto Enter o None para quedarse
         '''
         return self.siguiente
 
     def dibujar(self, ventana:pygame.Surface) -> None:
         '''
-        Rellenamos en ventana de un color, agregamos el titulo del juego, el genero
-        de cancion y las canciones disponibles dentro del genero.
+        Pegamos fondo, titulo del juego, genero elegido y canciones del genero
+
         IN:
             ventana: pygame.Surface. Superficie en donde dibujaremos.
         OUT:
             None
         '''
-        # RELLENAMOS VENTANA
+        # FONDO
         ventana.blit(self.fondo, (0, 0))
 
         # TITULO

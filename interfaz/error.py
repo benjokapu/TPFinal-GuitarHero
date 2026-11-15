@@ -12,10 +12,10 @@ class Error(Pantalla):
     '''
     Muestra el mensaje de una excepcion atrapada por otra pantalla
     '''
-    def __init__(self, mensaje):
+    def __init__(self, mensaje: str) -> None:
         '''
         IN:
-            mensaje: el texto del error, str
+            mensaje: str, el texto del error
         '''
         self.mensaje = mensaje
         self.siguiente = None
@@ -24,12 +24,12 @@ class Error(Pantalla):
         # fondo del obelisco oscurecido para que se lea el texto
         self.fondo = cargar_fondo(FONDO_MENU, 110)
 
-    def manejar_evento(self, evento):
+    def manejar_evento(self, evento:pygame.event.Event) -> None:
         '''
         Volver al menu si se presiona ENTER o ESCAPE
 
         IN:
-            evento: pygame.event.Event. Evento que sucedio del teclado
+            evento: pygame.event.Event. Evento de la tecla que el jugador presiono
         OUT:
             None
         '''
@@ -40,9 +40,9 @@ class Error(Pantalla):
             # importamos en esta parte el menu porque las pantallas
             # que el Menu importa van a importar Error y viceversa
             from interfaz.menu import Menu
-            self.siguiente = Menu()   
+            self.siguiente = Menu() 
 
-    def actualizar(self, dt):
+    def actualizar(self, dt: float) -> Pantalla | None:
         '''
         Actualizar la pantalla, nos quedamos en la actual o pasamos.
         dt debe estar porque siempre se llamara a actualizar con un argumento.
@@ -50,11 +50,11 @@ class Error(Pantalla):
         IN: 
             dt: float, segundos desde el frame anterior (no se usa aca)
         OUT:
-            Pantalla siguiente o None
+            objeto de tipo Pantalla para la pantalla siguiente o None
         '''
         return self.siguiente
     
-    def dibujar(self, ventana):
+    def dibujar(self, ventana: pygame.Surface) -> None:
         '''
         Dibujar error, el titulo, el mensaje y la indicacion sobre volver con Enter.
 

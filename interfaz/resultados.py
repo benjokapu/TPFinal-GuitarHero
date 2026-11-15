@@ -11,11 +11,11 @@ from interfaz.fondos import cargar_fondo, dibujar_panel
 
 class Resultados(Pantalla):
     '''
-    Muestra el puntaje, si se rompio le record, la precision de las notas,
+    Muestra el puntaje, si se rompio el record, la precision de las notas,
     estrellas y contadores de la partida. Recibe las estadisticas como un dict
     con las mismas claves que el estado del motor
     '''
-    def __init__(self, cancion, dificultad, estadisticas, record_anterior, perdio):
+    def __init__(self, cancion: str, dificultad: str, estadisticas: dict, record_anterior: int, perdio: bool) -> None:
         '''
         IN:
             cancion: str, nombre del archivo de la cancion
@@ -23,6 +23,8 @@ class Resultados(Pantalla):
             estadisticas: dict, puntaje, contadores, precision y estrellas
             record_anterior: int, record de la dificultad jugada
             perdio: bool, si termino la partida por falta de energia
+        OUT:
+            None
         '''
         self.cancion = cancion
         self.dificultad = dificultad
@@ -37,12 +39,14 @@ class Resultados(Pantalla):
         # fondo del obelisco oscurecido para que se lea el texto
         self.fondo = cargar_fondo(FONDO_MENU, 110)
 
-    def manejar_evento(self, evento):
+    def manejar_evento(self, evento: pygame.event.Event) -> None:
         '''
         Con Return o Escape vuelve al menu
         
         IN:
             evento: pygame.event.Event, evento del frame
+        OUT:
+            None
         '''
 
         if evento.type != pygame.KEYDOWN:
@@ -53,22 +57,24 @@ class Resultados(Pantalla):
             from interfaz.menu import Menu
             self.siguiente = Menu()
 
-    def actualizar(self, dt):
+    def actualizar(self, dt: float) -> Pantalla | None:
         '''
         IN:
             dt: float, segundos desde el frame anterior
         OUT:
-            Menu() si se apreto Return o Escape, o None para quedarse
+            objeto de tipo Menu (que es Pantalla) si se apreto Return o Escape, o None para quedarse
         '''
         return self.siguiente
 
-    def dibujar(self, ventana):
+    def dibujar(self, ventana: pygame.Surface) -> None:
         '''
         Dibuja el titulo, puntaje, precision, estrellas (si no perdio) y los
         contadores de la partida
 
         IN:
             ventana: pygame.Surface, superficie donde se dibuja
+        OUT:
+            None
         '''
         ventana.blit(self.fondo, (0, 0))
 
