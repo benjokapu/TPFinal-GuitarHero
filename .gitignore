@@ -6,4 +6,5 @@ __pycache__/
 .venv/
 separated/
 .vscode/
-canciones/puntajes.csv
+canciones/
+puntajes.csv
