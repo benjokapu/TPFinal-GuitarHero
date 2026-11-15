@@ -64,13 +64,16 @@ def guardar_nivel(ruta_guardado, ruta_cancion, beats, notas):
             else:
                 nivel.write(f"\n{tiempo:.3f} {carril}")
 
-def generar_nivel(ruta_cancion, ruta_guardado):
+def generar_nivel(ruta_cancion, ruta_guardado, progreso=None):
     try:
         with open(ruta_guardado, "r") as nivel:
             return
     except FileNotFoundError:
         pass
-
-    cancion_red = autochart.generar(ruta_cancion)
+    if progreso is None:
+        cancion_red = autochart.generar(ruta_cancion)
+    else:
+        cancion_red = autochart.generar(ruta_cancion, progreso=progreso)
+    
     notas = filtrar_notas(cancion_red.notas["experto"])
     guardar_nivel(ruta_guardado, ruta_cancion, cancion_red.beats, notas)
