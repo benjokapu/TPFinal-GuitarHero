@@ -9,11 +9,11 @@ from interfaz.pantalla import Pantalla
 from niveles.golpes import generar_golpes
 from niveles.cascada import generar_dificultades
 from interfaz.pausa import Pausa
-from interfaz.constantes import (FONDO_OSCURO, COLORES_CARRIL, TEXTOS_RESULTADOS,
+from interfaz.constantes import (COLORES_CARRIL, TEXTOS_RESULTADOS, FONDO_OSCURO,
                                  LIENZO_ANCHO, ANCHO_CARRIL, Y_LINEA, LIENZO_ALTO,
                                  COLOR_TEXTO, TIEMPO_CAIDA, RADIO_NOTA, TECLAS_CARRIL,
                                  CARRILES_POR_DIFICULTAD, COLOR_RESALTADO, DURACION_TEXTO,
-                                 FONDO_PARTIDA)
+                                 FONDO_PARTIDA, COLOR_BORDE_PISTA)
 
 from interfaz.reloj_cancion import RelojCancion
 from ValidarNivel import cargar_validar_nivl
@@ -82,6 +82,10 @@ class Partida(Pantalla):
         self.musica_empezo = False
         self.siguiente = None
         self.fuente = pygame.font.Font(None, 48)
+        # fuentes del HUD, etiquetas chicas, numeros medianos y grandes
+        self.fuente_chica = pygame.font.Font(None, 26)
+        self.fuente_media = pygame.font.Font(None, 40)
+        self.fuente_grande = pygame.font.Font(None, 64)
         
         # x del centro de cada carril sobre la linea de golpe
         # de ahi salen las notas y los botones, proyectados en perspectiva
@@ -303,45 +307,99 @@ class Partida(Pantalla):
 
     def dibujar_hud(self, ventana, t):
         '''
-        Dibuja el HUD: la info de la partida a los costados de la pista
-        A la izquierda puntaje, record, combo, multiplicador
-        A la derecha la barra de energia y el tiempo que queda de cancion
-        Los valores los lee el motor asi que se actualizan solos
+        Dibuja el HUD en dos paneles arriba, uno en cada esquina
+        
+        Izquierda: puntaje, record, multiplicador y combo
+        Derecha:  barra de energia y tiempo que queda de cancion
+        Los valores los lee del motor asi que se actualizan solos
 
         IN:
             ventana: pygame.Surface, superficie donde se dibuja
             t: float, tiempo actual de la cancion en segundos
         '''
-        # columna izquierda, un texto debajo del otro
-        # cada uno 50 pixeles mas abajo
-        textos = [
-            f"PUNTAJE {self.motor.puntaje}",
-            f"RECORD {self.record}",
-            f"COMBO {self.motor.combo}",
-            f"x{self.motor.multiplicador}"
-        ]
+        # para info secundaria asi no compite con  los numeros
+        gris = (160, 165, 190)
 
-        for i, texto in enumerate(textos):
-            mensaje = self.fuente.render(
-                texto, True, COLOR_TEXTO
-            )
-            # topleft alinea todos por el borde izquierdo
-            ventana.blit(mensaje, mensaje.get_rect(topleft=(20, 20 + i * 50)))
+        # panel izquierdo, rectangulo de 210x170 pegado a la esquina de arriba
+        # 16 pixeles de margen para que no quede pegado
+        izquierdo = pygame.Rect(16, 16, 210, 170)
+
+        # primero panel y despues los textos
+        self.dibujar_panel(ventana, izquierdo)
+
+        # etiqueta chica en celeste y abajo el numero grande
+        self.escribir(ventana, self.fuente_chica, "PUNTAJE", COLOR_BORDE_PISTA, 34, 30)
+        # str() porque render necesita str no int
+        self.escribir(ventana, self.fuente_grande, str(self.motor.puntaje), COLOR_TEXTO, 32, 50)
+        # record en gris y mas chico, es de referencia
+        self.escribir(ventana, self.fuente_chica, f"RECORD {self.record}", gris, 34, 100)
+
+        # multiplicador adentro de un circulo verde centrado con get_rect
+        pygame.draw.circle(ventana, COLOR_RESALTADO, (62, 150), 24)
+        mult = self.fuente_media.render(f"x{self.motor.multiplicador}", True, FONDO_OSCURO)
+        ventana.blit(mult, mult.get_rect(center=(62, 151)))
+
+        self.escribir(ventana, self.fuente_chica, "COMBO", COLOR_BORDE_PISTA, 102, 128)
+        self.escribir(ventana, self.fuente_media, str(self.motor.combo), COLOR_TEXTO, 102, 148)
+
+        # panel derecho, LIENZO_ANCHO - 226 es el ancho del panel (210) mas el margen (16)
+        # la idea es que quede pegado a la derecha por mas que cambie el lienzo
+        derecho = pygame.Rect(LIENZO_ANCHO - 226, 16, 210, 170)
+        self.dibujar_panel(ventana, derecho)
         
-        # barra de energia arriba a la derecha
-        rectangulo_x = LIENZO_ANCHO - 220
-        rectangulo_y = 30
-        ancho = 200
-        alto = 20
-        # recibe de parametro donde dibujar, color, rectangulo y grosor opcional
-        pygame.draw.rect(ventana, COLOR_TEXTO, (rectangulo_x, rectangulo_y, ancho, alto), 2)
-        # relleno es la energia actual, va de 0 a 100
-        # la barra va de 0 a ancho pixeles, energia / 100 es la fraccion llena
-        pygame.draw.rect(ventana, COLOR_RESALTADO,(rectangulo_x, rectangulo_y, ancho * self.motor.energia / 100, alto))
+        # margen de adentro del panel
+        x = derecho.left + 18
+        self.escribir(ventana, self.fuente_chica, "ENERGIA", COLOR_BORDE_PISTA, x, 30)
 
-        # usamos max y cero para que los segundos restantes jamas sean negativos
+        # barra de energia con fondo gris, relleno segun la energia (0 a 100) y borde
+        barra = pygame.Rect(x, 55, 174, 22)
+        pygame.draw.rect(ventana, (40, 40, 60), barra, border_radius=11)
+        # el color avisa que tan cerca esta de perder
+        if self.motor.energia < 30:
+            color = (255, 49, 49)
+        elif self.motor.energia < 60:
+            color = (255, 220, 40)
+        else:
+            color = COLOR_RESALTADO
+        
+        # relleno es la misma barra pero con el ancho dependiendo de la energia
+        # la fraccion va entre 0 y 1
+        relleno = pygame.Rect(x, 55, barra.width * self.motor.energia / 100, 22)
+        pygame.draw.rect(ventana, color, relleno, border_radius=11)
+        
+        # el borde al final es para que quede arriba del relleno
+        # 2 es el grosor, para que no se rellene todo
+        pygame.draw.rect(ventana, COLOR_TEXTO, barra, 2, border_radius=11)
+
+        # tiempo que queda, max con 0 para que nunca sea negativo
+        self.escribir(ventana, self.fuente_chica, "TIEMPO", COLOR_BORDE_PISTA, x, 100)
+        # max para evitar segundos restantes negativo
         t_restante = max(0, int(self.duracion - t))
-        mensaje = self.fuente.render(
-            f"{t_restante // 60}:{(t_restante % 60):02d}", True, COLOR_TEXTO
-        )
-        ventana.blit(mensaje, mensaje.get_rect(topleft=(rectangulo_x, 70)))
+        
+        self.escribir(ventana, self.fuente_grande, f"{t_restante // 60}:{t_restante % 60:02d}",
+                      COLOR_TEXTO, x - 2, 120)
+
+    def dibujar_panel(self, ventana, rect):
+        '''
+        Dibuja un panel oscuro semitransparente con borde celeste redondeado
+
+        IN:
+            ventana: pygame.Surface donde se dibuja
+            rect: pygame.Rect, posicion y tamaño del panel
+        '''
+        # el negro de la capa no se ve por colorkey
+        # y lo que pintamos queda semtransparente (alpha)
+        capa = pygame.Surface(rect.size)
+        capa.set_colorkey((0, 0, 0))
+        capa.set_alpha(190)
+        pygame.draw.rect(capa, (12, 12, 32), capa.get_rect(), border_radius=14)
+        ventana.blit(capa, rect.topleft)
+        # borde celeste encima, opaco
+        pygame.draw.rect(ventana, COLOR_BORDE_PISTA, rect, 2, border_radius=14)
+
+    def escribir(self, ventana, fuente, texto, color, x, y):
+        '''
+        Escribe un texto con su esquina de arriba a la izquierda en (x, y)
+        '''
+        imagen = fuente.render(texto, True, color)
+        ventana.blit(imagen, (x, y))
