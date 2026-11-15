@@ -1,6 +1,6 @@
 '''
-Pista en pespectiva: todo se proyecta hacia un punto de fuga
-lo lejano se ve chica y arriba
+Pista en perspectiva: todo se proyecta hacia un punto de fuga
+lo lejano se ve chico y arriba
 lo cercano grande y abajo
 '''
 import pygame

@@ -46,3 +46,5 @@ X_FUGA = LIENZO_ANCHO//2              # x donde se juntan las lineas si siguiera
 Y_FUGA = 250                          # y donde se juntan las lineas si siguieran
 PERSPECTIVA = 3                       # que tanto se achica lo lejano
 COLOR_BORDE_PISTA = (116, 172, 223)   # celeste
+
+FONDO_PARTIDA = "graficos/fondo_partida.png"

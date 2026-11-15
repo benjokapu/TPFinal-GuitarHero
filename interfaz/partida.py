@@ -12,13 +12,15 @@ from interfaz.pausa import Pausa
 from interfaz.constantes import (FONDO_OSCURO, COLORES_CARRIL, TEXTOS_RESULTADOS,
                                  LIENZO_ANCHO, ANCHO_CARRIL, Y_LINEA, LIENZO_ALTO,
                                  COLOR_TEXTO, TIEMPO_CAIDA, RADIO_NOTA, TECLAS_CARRIL,
-                                 CARRILES_POR_DIFICULTAD, COLOR_RESALTADO, DURACION_TEXTO)
+                                 CARRILES_POR_DIFICULTAD, COLOR_RESALTADO, DURACION_TEXTO,
+                                 FONDO_PARTIDA)
 
 from interfaz.reloj_cancion import RelojCancion
-from ValidarNivel import validar_nivl
+from ValidarNivel import cargar_validar_nivl
 from interfaz.funciones_provisorias import MotorProvisorio, record
 from interfaz.resultados import Resultados
 from interfaz.biblioteca import ruta_chart as ruta_del_chart
+from interfaz.pista import proyectar, borde_carril, centro_carril, dibujar_pista
 
 def golpes_a_notas(golpes):
     '''
@@ -58,7 +60,7 @@ class Partida(Pantalla):
         # validar_nivl lee el chart y verifica que respete el formato 
         # si esta mal da error y la seleccion de dificultad muestra la pantalla de error
         # devuelve (cancion, beats, notas), nombre de la cancion no se usa
-        _, beats, notas_experto = validar_nivl(ruta_chart)
+        _, beats, notas_experto = cargar_validar_nivl(ruta_chart)
         
         # experto usa las notas tal cual sin cascada
         if self.dificultad == "experto":
@@ -81,13 +83,16 @@ class Partida(Pantalla):
         self.siguiente = None
         self.fuente = pygame.font.Font(None, 48)
         
-        # dibujamos un rectangulo por carril para poder usar sus atributos
-        # centramos la pista dejando el mismo margen de cada lado
-        x_inicio = (LIENZO_ANCHO - self.cantidad_carriles * ANCHO_CARRIL) // 2
-        self.carriles = []
+        # x del centro de cada carril sobre la linea de golpe
+        # de ahi salen las notas y los botones, proyectados en perspectiva
+        # antes lo haciamos con Rect, pero ahora estan inclinados los carriles
+        self.centros = []
         for i in range(self.cantidad_carriles):
-            x = x_inicio + i * ANCHO_CARRIL
-            self.carriles.append(pygame.Rect(x, 0, ANCHO_CARRIL, Y_LINEA))
+            self.centros.append(centro_carril(i, self.cantidad_carriles))
+        
+        # fondo de la partida escalado al tamaño del lienzo
+        fondo = pygame.image.load(FONDO_PARTIDA)
+        self.fondo = pygame.transform.smoothscale(fondo, (LIENZO_ANCHO, LIENZO_ALTO))
         
         # motor de juego. juzgar las teclas y llevar puntaje, combo y energia
         self.motor = MotorProvisorio(self.notas)
@@ -95,6 +100,8 @@ class Partida(Pantalla):
         self.record = record(os.path.basename(self.ruta), self.dificultad)
         # aproximacion de cuando termina la cancion
         self.duracion = beats[-1]
+        # beats de la cancion para los trastes de la pista
+        self.beats = beats
 
         # resultados que se estan mostrando
         # [resultados, carril, segundos que le quedan]
@@ -160,67 +167,69 @@ class Partida(Pantalla):
         IN:
             ventana: pygame.Surface, superficie donde dibujamos el frame
         '''
-        ventana.fill(FONDO_OSCURO)
-        # dibujar carriles cada uno con su color
-        for i, carril in enumerate(self.carriles):
-            pygame.draw.rect(ventana, COLORES_CARRIL[i], carril, 2)
+        # pegamos imagen de fondo, ya no rellenamos con fondo oscuro
+        ventana.blit(self.fondo, (0, 0))
+
+        # dibujamos pista en perspectiva con trastes al ritmo de los beats
+        t = self.reloj.tiempo()
+        dibujar_pista(ventana, self.cantidad_carriles, t, self.beats)
 
         # linea de golpe de borde a borde de la pista
-        pygame.draw.line(ventana, COLOR_TEXTO, 
-                         (self.carriles[0].left, Y_LINEA),
-                         (self.carriles[-1].right, Y_LINEA), 4)
-        
-        # botones rellenos si su tecla esta apretada
-        # sino solo el borde
+        izquierda = borde_carril(0, self.cantidad_carriles)
+        derecha = borde_carril(self.cantidad_carriles, self.cantidad_carriles)
+        pygame.draw.line(ventana, COLOR_TEXTO, (izquierda, Y_LINEA), (derecha, Y_LINEA), 3)
+
+        # botones ahora son elipses sobre la linea de golpe para dar perspectiva
+        # son mas anchas que altas porque la pista esta acostada
+        # rellenas si su tecla esta apretada
         teclas = pygame.key.get_pressed()
-        for i, carril in enumerate(self.carriles):
-            # grosor 0 es relleno, otro numero es el ancho del borde
-            # radio_nota + 5 es el boton mas grande que la nota para que entre
-            # las notas a lo ultimo para que pisen los botones
-            grosor = 0 if teclas[TECLAS_CARRIL[i]] else 4
-            pygame.draw.circle(ventana, COLORES_CARRIL[i], (carril.centerx, Y_LINEA),
-                               RADIO_NOTA + 5, grosor)
-        
-        # notas: la posicion solo depende del tiempo de la cancion
-        t = self.reloj.tiempo()
-        # desarmo cada tupla de notas en sus 3 partes.
-        for tiempo, carril, duracion in self.notas:
+        for i, x in enumerate(self.centros):
+            grosor = 0 if teclas[TECLAS_CARRIL[i]] else 5
+            ancho = 2 * (RADIO_NOTA + 5)
+            boton = pygame.Rect(0, 0, ancho, ancho//2)
+            boton.center = (x, Y_LINEA)
+            pygame.draw.ellipse(ventana, COLORES_CARRIL[i], boton, grosor)
+
+                # recorremos de la ultima a la primera para dibujar primero las lejanas
+        # asi las cercanas quedan encima
+        for tiempo, carril, duracion in reversed(self.notas):
             # fraccion del recorrido que le falta a la nota
             # 1 = recien aparece, 0 = esta en la linea de golpe
             fraccion_restante = (tiempo - t) / TIEMPO_CAIDA
-            
+
             # todavia no aparecio
             if fraccion_restante > 1:
                 continue
-
-            # ya paso todo: miramos el final de la nota
-            # para que la cola se siga viendo mientras pasa por la linea
+            # ya paso todo, incluida la cola
             if tiempo + duracion < t:
                 continue
 
-            x = self.carriles[carril].centerx
+            x_cerca = self.centros[carril]
+            color = COLORES_CARRIL[carril]
 
-            # nota larga: la cola va desde la cabeza hasta el final de la nota
-            # el final se ubica con su propio tiempo
+            # nota larga: la cola es un trapecio desde la cabeza hasta el final
+            # recortado a la parte visible de la pista (entre 0 y 1)
             if duracion > 0:
                 fraccion_final = (tiempo + duracion - t) / TIEMPO_CAIDA
-                
-                # si la cabeza ya paso la linea, la cola arranca en la linea
-                y_cabeza = min(Y_LINEA, Y_LINEA * (1 - fraccion_restante))
+                inicio = max(0, fraccion_restante)
+                fin = min(1, fraccion_final)
+                medio_ancho = RADIO_NOTA / 3
+                esquinas = [proyectar(x_cerca - medio_ancho, inicio)[:2],
+                            proyectar(x_cerca + medio_ancho, inicio)[:2],
+                            proyectar(x_cerca + medio_ancho, fin)[:2],
+                            proyectar(x_cerca - medio_ancho, fin)[:2]]
+                pygame.draw.polygon(ventana, color, esquinas)
 
-                # si el final todavia no entro en pantalla la cola llega hasta arriba
-                y_final = max(0, Y_LINEA * (1 - fraccion_final))
-                ancho_cola = RADIO_NOTA
-
-                # rectangulo angosto centrado en el carril
-                pygame.draw.rect(ventana, COLORES_CARRIL[carril],
-                                 (x - ancho_cola / 2, y_final, ancho_cola, y_cabeza - y_final))
-                
-            # dibujamos la cabeza solo mientras no pase la linea de golpe
+            # dibujamos elipse de color con centro blanco, achicada por la escala
             if fraccion_restante >= 0:
-                y = Y_LINEA * (1 - fraccion_restante)
-                pygame.draw.circle(ventana, COLORES_CARRIL[carril], (x, y), RADIO_NOTA)
-
+                x, y, escala = proyectar(x_cerca, fraccion_restante)
+                ancho = 2 * RADIO_NOTA * escala
+                nota = pygame.Rect(0, 0, ancho, ancho * 0.6)
+                nota.center = (x, y)
+                pygame.draw.ellipse(ventana, color, nota)
+                centro = nota.inflate(-ancho / 2, -ancho * 0.3)
+                pygame.draw.ellipse(ventana, (255, 255, 255), centro)
+        
         # resultados sobre cada carril
         # se desvanece con alpha arrancando en 255 hasta 0
         for resultado, carril, restante in self.textos:
@@ -229,7 +238,7 @@ class Partida(Pantalla):
                 texto, True, color
             )
             imagen.set_alpha(int(255 * restante / DURACION_TEXTO))
-            x = self.carriles[carril].centerx
+            x = self.centros[carril]
             ventana.blit(imagen, imagen.get_rect(center=(x, Y_LINEA - 80)))
 
         # cuenta regresiva, mientras t sea negativo faltan esos segundos
