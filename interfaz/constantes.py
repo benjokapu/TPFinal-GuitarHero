@@ -8,6 +8,7 @@ LIENZO_ANCHO, LIENZO_ALTO = 960, 720
 ESCALA = 1
 FPS = 60
 FONDO_OSCURO = (0, 0, 0)
+FONDO_MENU = "graficos/imagen_obelisco.jpg"
 COLORES_CARRIL = [
     (57, 255, 20),   # verde neon
     (255, 49, 49),   # rojo neon
@@ -48,3 +49,5 @@ PERSPECTIVA = 3                       # que tanto se achica lo lejano
 COLOR_BORDE_PISTA = (116, 172, 223)   # celeste
 
 FONDO_PARTIDA = "graficos/fondo_partida.png"
+
+FUENTE = "graficos/NewRocker-Regular.ttf"      # opcion 2: Rye-Regular.ttf

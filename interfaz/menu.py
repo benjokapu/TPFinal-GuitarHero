@@ -5,10 +5,10 @@ import os
 import pygame
 from interfaz.pantalla import Pantalla
 from interfaz.biblioteca import leer_canciones
-from interfaz.constantes import (COLOR_TEXTO, COLOR_RESALTADO,
-                                 FONDO_OSCURO, LIENZO_ANCHO,
-                                 LIENZO_ALTO)
+from interfaz.constantes import (COLOR_TEXTO, COLOR_RESALTADO, COLOR_BORDE_PISTA,
+                                 LIENZO_ANCHO, LIENZO_ALTO, FONDO_MENU, FUENTE)
 from interfaz.seleccion_dificultad import SeleccionDificultad
+from interfaz.fondos import cargar_fondo, dibujar_panel
 
 class Menu(Pantalla):
     '''
@@ -26,7 +26,9 @@ class Menu(Pantalla):
         self.indice_genero = 0
         self.indice_cancion = 0
         self.siguiente = None
-        self.fuente = pygame.font.Font(None, 48) # Fuente por defecto de pygame
+        self.fuente = pygame.font.Font(FUENTE, 40)
+        # fondo del obelisco oscurecido para que se lea el texto
+        self.fondo = cargar_fondo(FONDO_MENU, 110)
 
     def manejar_evento(self, evento:pygame.event) -> None:
         '''
@@ -84,7 +86,7 @@ class Menu(Pantalla):
             None
         '''
         # RELLENAMOS VENTANA
-        ventana.fill(FONDO_OSCURO)
+        ventana.blit(self.fondo, (0, 0))
 
         # TITULO
         mensaje = self.fuente.render(
@@ -100,18 +102,34 @@ class Menu(Pantalla):
         
         # GENERO
         genero = self.nombres_generos[self.indice_genero]
+        rutas = self.generos[genero]
+
+        # panel detras del genero y las canciones, abajo del obelisco
+        # su alto crece con la cantidad de canciones del genero
+        panel = pygame.Rect(0, 0, 560, 100 + len(rutas) * 50)
+        panel.midtop = (LIENZO_ANCHO // 2, 400)
+        dibujar_panel(ventana, panel)
+
+        # el genero entre flechitas y en celeste para que se note
+        # que se puede cambiar con izquierda y derecha
         mensaje = self.fuente.render(
-            genero, True, COLOR_TEXTO
+            f"< {genero} >", True, COLOR_BORDE_PISTA
         )
-        ventana.blit(mensaje, mensaje.get_rect(center=(LIENZO_ANCHO//2, 180)))
+        ventana.blit(mensaje, mensaje.get_rect(center=(LIENZO_ANCHO//2, 440)))
 
         # CANCIONES
-        rutas = self.generos[genero]
         for i, ruta in enumerate(rutas):
+            # barra detras de la cancion elegida para que se note mas
+            # va antes del texto para que no lo tape
+            if i == self.indice_cancion:
+                barra = pygame.Rect(0, 0, 520, 44)
+                barra.center = (LIENZO_ANCHO // 2, 500 + i * 50)
+                pygame.draw.rect(ventana, (40, 60, 90), barra, border_radius=10)
+
             # Obtenemos el nombre del archivo
             archivo = os.path.splitext(os.path.basename(ruta))[0]
             color = COLOR_RESALTADO if i == self.indice_cancion else COLOR_TEXTO
             mensaje = self.fuente.render(
                 archivo, True, color
             )
-            ventana.blit(mensaje, mensaje.get_rect(center=(LIENZO_ANCHO//2, 260 + i * 50 )))
+            ventana.blit(mensaje, mensaje.get_rect(center=(LIENZO_ANCHO//2, 500 + i * 50)))

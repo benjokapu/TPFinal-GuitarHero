@@ -8,7 +8,8 @@ from interfaz.biblioteca import ruta_chart
 from interfaz.partida import Partida
 from interfaz.error import Error
 from GenerarNivel import generar_nivel
-from interfaz.constantes import (FONDO_OSCURO, COLOR_TEXTO, LIENZO_ANCHO, LIENZO_ALTO)
+from interfaz.constantes import (COLOR_TEXTO, LIENZO_ANCHO, FONDO_MENU, FUENTE)
+from interfaz.fondos import cargar_fondo, dibujar_panel
 
 class Generacion(Pantalla):
     '''
@@ -26,10 +27,14 @@ class Generacion(Pantalla):
         self.dificultad = dificultad
         self.nombre = os.path.splitext(os.path.basename(ruta))[0]
         self.siguiente = None
-        self.fuente = pygame.font.Font(None, 48)
+        self.fuente = pygame.font.Font(FUENTE, 40)
         # la red congela el bucle, mostramos el cartel y recien en el
         # proximo frame genera
         self.mostrado = False
+        
+        # fondo del obelisco oscurecido para que se lea el texto
+        self.fondo = cargar_fondo(FONDO_MENU, 110)
+
 
     def actualizar(self, dt):
         '''
@@ -59,7 +64,13 @@ class Generacion(Pantalla):
         IN:
             ventana: pygame.Surface, supericie donde dibuja
         '''
-        ventana.fill(FONDO_OSCURO)
+        ventana.blit(self.fondo, (0, 0))
+
+        # panel detras de los textos de generacion
+        panel = pygame.Rect(0, 0, 640, 260)
+        panel.midtop = (LIENZO_ANCHO // 2, 230)
+        dibujar_panel(ventana, panel)
+
         # lista de tuplas con (texto, altura)
         lineas = [
             ("Generando el nivel...", 280),

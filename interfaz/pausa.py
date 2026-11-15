@@ -3,7 +3,7 @@ Pantalla de pausa, congela la partida y permite continuar o volver al menu'''
 import pygame
 from interfaz.pantalla import Pantalla
 from interfaz.constantes import (FONDO_OSCURO, COLOR_TEXTO, COLOR_RESALTADO,
-                                 LIENZO_ANCHO, LIENZO_ALTO)
+                                 LIENZO_ANCHO, LIENZO_ALTO, FUENTE)
 
 class Pausa(Pantalla):
     '''
@@ -20,7 +20,7 @@ class Pausa(Pantalla):
         self.opciones = ["Continuar", "Volver al menú"]
         self.indice = 0
         self.siguiente = None
-        self.fuente = pygame.font.Font(None, 48)
+        self.fuente = pygame.font.Font(FUENTE, 40)
     
     def continuar(self):
         '''
