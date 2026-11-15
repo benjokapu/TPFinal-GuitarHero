@@ -8,7 +8,7 @@ LIENZO_ANCHO, LIENZO_ALTO = 960, 720
 ESCALA = 1
 FPS = 60
 FONDO_OSCURO = (0, 0, 0)
-FONDO_MENU = "graficos/imagen_obelisco.jpg"
+FONDO_MENU = "graficos/imagen_obelisco.png"
 COLORES_CARRIL = [
     (57, 255, 20),   # verde neon
     (255, 49, 49),   # rojo neon
