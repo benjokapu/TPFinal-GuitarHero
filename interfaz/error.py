@@ -4,8 +4,10 @@ Es para que el juego nunca se cierre por un fallo
 '''
 import pygame
 from interfaz.pantalla import Pantalla
-from interfaz.constantes import (FONDO_OSCURO, COLOR_TEXTO,
+from interfaz.constantes import (COLOR_TEXTO, FONDO_MENU, FUENTE,
                                  COLORES_CARRIL, LIENZO_ANCHO, LIENZO_ALTO)
+from interfaz.fondos import cargar_fondo, dibujar_panel
+
 class Error(Pantalla):
     '''
     Muestra el mensaje de una excepcion atrapada por otra pantalla
@@ -17,7 +19,11 @@ class Error(Pantalla):
         '''
         self.mensaje = mensaje
         self.siguiente = None
-        self.fuente = pygame.font.Font(None, 36)
+        self.fuente = pygame.font.Font(FUENTE, 36)
+
+        # fondo del obelisco oscurecido para que se lea el texto
+        self.fondo = cargar_fondo(FONDO_MENU, 110)
+
     def manejar_evento(self, evento):
         '''
         Volver al menu si se presiona ENTER o ESCAPE
@@ -57,7 +63,13 @@ class Error(Pantalla):
         OUT:
             None
         '''
-        ventana.fill(FONDO_OSCURO)
+        ventana.blit(self.fondo, (0, 0))
+
+        # panel detras del mensaje de error
+        panel = pygame.Rect(0, 0, 780, 440)
+        panel.midtop = (LIENZO_ANCHO // 2, 150)
+        dibujar_panel(ventana, panel)
+
         mensaje = self.fuente.render(
             "ERROR", True, COLORES_CARRIL[1]
         )

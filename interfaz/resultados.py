@@ -5,7 +5,8 @@ o perder una partida, y vuelve al menu
 import os
 import pygame
 from interfaz.pantalla import Pantalla
-from interfaz.constantes import (FONDO_OSCURO, COLOR_TEXTO, LIENZO_ANCHO, COLOR_RESALTADO)
+from interfaz.constantes import (COLOR_TEXTO, LIENZO_ANCHO, COLOR_RESALTADO, FONDO_MENU, FUENTE)
+from interfaz.fondos import cargar_fondo, dibujar_panel
 
 
 class Resultados(Pantalla):
@@ -28,10 +29,13 @@ class Resultados(Pantalla):
         self.estadisticas = estadisticas
         self.record_anterior = record_anterior
         self.perdio = perdio
-        self.fuente_chica = pygame.font.Font(None, 36)
+        self.fuente_chica = pygame.font.Font(FUENTE, 30)
 
         self.siguiente = None
-        self.fuente = pygame.font.Font(None, 48)
+        self.fuente = pygame.font.Font(FUENTE, 40)
+
+        # fondo del obelisco oscurecido para que se lea el texto
+        self.fondo = cargar_fondo(FONDO_MENU, 110)
 
     def manejar_evento(self, evento):
         '''
@@ -66,7 +70,12 @@ class Resultados(Pantalla):
         IN:
             ventana: pygame.Surface, superficie donde se dibuja
         '''
-        ventana.fill(FONDO_OSCURO)
+        ventana.blit(self.fondo, (0, 0))
+
+        # panel detras de los resultados
+        panel = pygame.Rect(0, 0, 680, 510)
+        panel.midtop = (LIENZO_ANCHO // 2, 115)
+        dibujar_panel(ventana, panel)
 
         # Mostramos si perdio o completo la cancion
         if self.perdio:

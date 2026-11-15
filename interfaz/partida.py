@@ -9,16 +9,19 @@ from interfaz.pantalla import Pantalla
 from niveles.golpes import generar_golpes
 from niveles.cascada import generar_dificultades
 from interfaz.pausa import Pausa
-from interfaz.constantes import (FONDO_OSCURO, COLORES_CARRIL, TEXTOS_RESULTADOS,
+from interfaz.constantes import (COLORES_CARRIL, TEXTOS_RESULTADOS, FONDO_OSCURO,
                                  LIENZO_ANCHO, ANCHO_CARRIL, Y_LINEA, LIENZO_ALTO,
                                  COLOR_TEXTO, TIEMPO_CAIDA, RADIO_NOTA, TECLAS_CARRIL,
-                                 CARRILES_POR_DIFICULTAD, COLOR_RESALTADO, DURACION_TEXTO)
+                                 CARRILES_POR_DIFICULTAD, COLOR_RESALTADO, DURACION_TEXTO,
+                                 FONDO_PARTIDA, COLOR_BORDE_PISTA, FUENTE)
 
 from interfaz.reloj_cancion import RelojCancion
-from ValidarNivel import validar_nivl
+from ValidarNivel import cargar_validar_nivl
 from interfaz.funciones_provisorias import MotorProvisorio, record
 from interfaz.resultados import Resultados
 from interfaz.biblioteca import ruta_chart as ruta_del_chart
+from interfaz.pista import proyectar, borde_carril, centro_carril, dibujar_pista
+from interfaz.fondos import cargar_fondo, dibujar_panel
 
 def golpes_a_notas(golpes):
     '''
@@ -58,7 +61,7 @@ class Partida(Pantalla):
         # validar_nivl lee el chart y verifica que respete el formato 
         # si esta mal da error y la seleccion de dificultad muestra la pantalla de error
         # devuelve (cancion, beats, notas), nombre de la cancion no se usa
-        _, beats, notas_experto = validar_nivl(ruta_chart)
+        _, beats, notas_experto = cargar_validar_nivl(ruta_chart)
         
         # experto usa las notas tal cual sin cascada
         if self.dificultad == "experto":
@@ -79,22 +82,30 @@ class Partida(Pantalla):
         pygame.mixer.music.load(self.ruta)
         self.musica_empezo = False
         self.siguiente = None
-        self.fuente = pygame.font.Font(None, 48)
+        self.fuente = pygame.font.Font(FUENTE, 40)
+        # fuentes del HUD, etiquetas chicas, numeros medianos y grandes
+        self.fuente_chica = pygame.font.Font(FUENTE, 20)
+        self.fuente_media = pygame.font.Font(FUENTE, 30)
+        self.fuente_grande = pygame.font.Font(FUENTE, 44)
         
-        # dibujamos un rectangulo por carril para poder usar sus atributos
-        # centramos la pista dejando el mismo margen de cada lado
-        x_inicio = (LIENZO_ANCHO - self.cantidad_carriles * ANCHO_CARRIL) // 2
-        self.carriles = []
+        # x del centro de cada carril sobre la linea de golpe
+        # de ahi salen las notas y los botones, proyectados en perspectiva
+        # antes lo haciamos con Rect, pero ahora estan inclinados los carriles
+        self.centros = []
         for i in range(self.cantidad_carriles):
-            x = x_inicio + i * ANCHO_CARRIL
-            self.carriles.append(pygame.Rect(x, 0, ANCHO_CARRIL, Y_LINEA))
+            self.centros.append(centro_carril(i, self.cantidad_carriles))
         
+        # fondo de la partida escalado al tamanio del lienzo
+        self.fondo = cargar_fondo(FONDO_PARTIDA)
+
         # motor de juego. juzgar las teclas y llevar puntaje, combo y energia
         self.motor = MotorProvisorio(self.notas)
         # record de esta cancion en esta dificultad para el HUD
         self.record = record(os.path.basename(self.ruta), self.dificultad)
         # aproximacion de cuando termina la cancion
         self.duracion = beats[-1]
+        # beats de la cancion para los trastes de la pista
+        self.beats = beats
 
         # resultados que se estan mostrando
         # [resultados, carril, segundos que le quedan]
@@ -160,67 +171,69 @@ class Partida(Pantalla):
         IN:
             ventana: pygame.Surface, superficie donde dibujamos el frame
         '''
-        ventana.fill(FONDO_OSCURO)
-        # dibujar carriles cada uno con su color
-        for i, carril in enumerate(self.carriles):
-            pygame.draw.rect(ventana, COLORES_CARRIL[i], carril, 2)
+        # pegamos imagen de fondo, ya no rellenamos con fondo oscuro
+        ventana.blit(self.fondo, (0, 0))
+
+        # dibujamos pista en perspectiva con trastes al ritmo de los beats
+        t = self.reloj.tiempo()
+        dibujar_pista(ventana, self.cantidad_carriles, t, self.beats)
 
         # linea de golpe de borde a borde de la pista
-        pygame.draw.line(ventana, COLOR_TEXTO, 
-                         (self.carriles[0].left, Y_LINEA),
-                         (self.carriles[-1].right, Y_LINEA), 4)
-        
-        # botones rellenos si su tecla esta apretada
-        # sino solo el borde
+        izquierda = borde_carril(0, self.cantidad_carriles)
+        derecha = borde_carril(self.cantidad_carriles, self.cantidad_carriles)
+        pygame.draw.line(ventana, COLOR_TEXTO, (izquierda, Y_LINEA), (derecha, Y_LINEA), 3)
+
+        # botones ahora son elipses sobre la linea de golpe para dar perspectiva
+        # son mas anchas que altas porque la pista esta acostada
+        # rellenas si su tecla esta apretada
         teclas = pygame.key.get_pressed()
-        for i, carril in enumerate(self.carriles):
-            # grosor 0 es relleno, otro numero es el ancho del borde
-            # radio_nota + 5 es el boton mas grande que la nota para que entre
-            # las notas a lo ultimo para que pisen los botones
-            grosor = 0 if teclas[TECLAS_CARRIL[i]] else 4
-            pygame.draw.circle(ventana, COLORES_CARRIL[i], (carril.centerx, Y_LINEA),
-                               RADIO_NOTA + 5, grosor)
-        
-        # notas: la posicion solo depende del tiempo de la cancion
-        t = self.reloj.tiempo()
-        # desarmo cada tupla de notas en sus 3 partes.
-        for tiempo, carril, duracion in self.notas:
+        for i, x in enumerate(self.centros):
+            grosor = 0 if teclas[TECLAS_CARRIL[i]] else 5
+            ancho = 2 * (RADIO_NOTA + 5)
+            boton = pygame.Rect(0, 0, ancho, ancho//2)
+            boton.center = (x, Y_LINEA)
+            pygame.draw.ellipse(ventana, COLORES_CARRIL[i], boton, grosor)
+
+                # recorremos de la ultima a la primera para dibujar primero las lejanas
+        # asi las cercanas quedan encima
+        for tiempo, carril, duracion in reversed(self.notas):
             # fraccion del recorrido que le falta a la nota
             # 1 = recien aparece, 0 = esta en la linea de golpe
             fraccion_restante = (tiempo - t) / TIEMPO_CAIDA
-            
+
             # todavia no aparecio
             if fraccion_restante > 1:
                 continue
-
-            # ya paso todo: miramos el final de la nota
-            # para que la cola se siga viendo mientras pasa por la linea
+            # ya paso todo, incluida la cola
             if tiempo + duracion < t:
                 continue
 
-            x = self.carriles[carril].centerx
+            x_cerca = self.centros[carril]
+            color = COLORES_CARRIL[carril]
 
-            # nota larga: la cola va desde la cabeza hasta el final de la nota
-            # el final se ubica con su propio tiempo
+            # nota larga: la cola es un trapecio desde la cabeza hasta el final
+            # recortado a la parte visible de la pista (entre 0 y 1)
             if duracion > 0:
                 fraccion_final = (tiempo + duracion - t) / TIEMPO_CAIDA
-                
-                # si la cabeza ya paso la linea, la cola arranca en la linea
-                y_cabeza = min(Y_LINEA, Y_LINEA * (1 - fraccion_restante))
+                inicio = max(0, fraccion_restante)
+                fin = min(1, fraccion_final)
+                medio_ancho = RADIO_NOTA / 3
+                esquinas = [proyectar(x_cerca - medio_ancho, inicio)[:2],
+                            proyectar(x_cerca + medio_ancho, inicio)[:2],
+                            proyectar(x_cerca + medio_ancho, fin)[:2],
+                            proyectar(x_cerca - medio_ancho, fin)[:2]]
+                pygame.draw.polygon(ventana, color, esquinas)
 
-                # si el final todavia no entro en pantalla la cola llega hasta arriba
-                y_final = max(0, Y_LINEA * (1 - fraccion_final))
-                ancho_cola = RADIO_NOTA
-
-                # rectangulo angosto centrado en el carril
-                pygame.draw.rect(ventana, COLORES_CARRIL[carril],
-                                 (x - ancho_cola / 2, y_final, ancho_cola, y_cabeza - y_final))
-                
-            # dibujamos la cabeza solo mientras no pase la linea de golpe
+            # dibujamos elipse de color con centro blanco, achicada por la escala
             if fraccion_restante >= 0:
-                y = Y_LINEA * (1 - fraccion_restante)
-                pygame.draw.circle(ventana, COLORES_CARRIL[carril], (x, y), RADIO_NOTA)
-
+                x, y, escala = proyectar(x_cerca, fraccion_restante)
+                ancho = 2 * RADIO_NOTA * escala
+                nota = pygame.Rect(0, 0, ancho, ancho * 0.6)
+                nota.center = (x, y)
+                pygame.draw.ellipse(ventana, color, nota)
+                centro = nota.inflate(-ancho / 2, -ancho * 0.3)
+                pygame.draw.ellipse(ventana, (255, 255, 255), centro)
+        
         # resultados sobre cada carril
         # se desvanece con alpha arrancando en 255 hasta 0
         for resultado, carril, restante in self.textos:
@@ -229,7 +242,7 @@ class Partida(Pantalla):
                 texto, True, color
             )
             imagen.set_alpha(int(255 * restante / DURACION_TEXTO))
-            x = self.carriles[carril].centerx
+            x = self.centros[carril]
             ventana.blit(imagen, imagen.get_rect(center=(x, Y_LINEA - 80)))
 
         # cuenta regresiva, mientras t sea negativo faltan esos segundos
@@ -294,45 +307,81 @@ class Partida(Pantalla):
 
     def dibujar_hud(self, ventana, t):
         '''
-        Dibuja el HUD: la info de la partida a los costados de la pista
-        A la izquierda puntaje, record, combo, multiplicador
-        A la derecha la barra de energia y el tiempo que queda de cancion
-        Los valores los lee el motor asi que se actualizan solos
+        Dibuja el HUD en dos paneles arriba, uno en cada esquina
+        
+        Izquierda: puntaje, record, multiplicador y combo
+        Derecha:  barra de energia y tiempo que queda de cancion
+        Los valores los lee del motor asi que se actualizan solos
 
         IN:
             ventana: pygame.Surface, superficie donde se dibuja
             t: float, tiempo actual de la cancion en segundos
         '''
-        # columna izquierda, un texto debajo del otro
-        # cada uno 50 pixeles mas abajo
-        textos = [
-            f"PUNTAJE {self.motor.puntaje}",
-            f"RECORD {self.record}",
-            f"COMBO {self.motor.combo}",
-            f"x{self.motor.multiplicador}"
-        ]
+        # para info secundaria asi no compite con  los numeros
+        gris = (160, 165, 190)
 
-        for i, texto in enumerate(textos):
-            mensaje = self.fuente.render(
-                texto, True, COLOR_TEXTO
-            )
-            # topleft alinea todos por el borde izquierdo
-            ventana.blit(mensaje, mensaje.get_rect(topleft=(20, 20 + i * 50)))
+        # panel izquierdo, rectangulo de 210x170 pegado a la esquina de arriba
+        # 16 pixeles de margen para que no quede pegado
+        izquierdo = pygame.Rect(16, 16, 210, 170)
+
+        # primero panel y despues los textos
+        dibujar_panel(ventana, izquierdo)
+
+        # etiqueta chica en celeste y abajo el numero grande
+        self.escribir(ventana, self.fuente_chica, "PUNTAJE", COLOR_BORDE_PISTA, 34, 26)
+        # str() porque render necesita str no int
+        self.escribir(ventana, self.fuente_grande, str(self.motor.puntaje), COLOR_TEXTO, 32, 44)
+        # record en gris y mas chico, es de referencia
+        self.escribir(ventana, self.fuente_chica, f"RECORD {self.record}", gris, 34, 98)
+
+        # multiplicador adentro de un circulo verde centrado con get_rect
+        pygame.draw.circle(ventana, COLOR_RESALTADO, (62, 148), 24)
+        mult = self.fuente_media.render(f"x{self.motor.multiplicador}", True, FONDO_OSCURO)
+        ventana.blit(mult, mult.get_rect(center=(62, 148)))
+
+        self.escribir(ventana, self.fuente_chica, "COMBO", COLOR_BORDE_PISTA, 102, 124)
+        self.escribir(ventana, self.fuente_media, str(self.motor.combo), COLOR_TEXTO, 102, 142)
+
+        # panel derecho, LIENZO_ANCHO - 226 es el ancho del panel (210) mas el margen (16)
+        # la idea es que quede pegado a la derecha por mas que cambie el lienzo
+        derecho = pygame.Rect(LIENZO_ANCHO - 226, 16, 210, 170)
+        dibujar_panel(ventana, derecho)
         
-        # barra de energia arriba a la derecha
-        rectangulo_x = LIENZO_ANCHO - 220
-        rectangulo_y = 30
-        ancho = 200
-        alto = 20
-        # recibe de parametro donde dibujar, color, rectangulo y grosor opcional
-        pygame.draw.rect(ventana, COLOR_TEXTO, (rectangulo_x, rectangulo_y, ancho, alto), 2)
-        # relleno es la energia actual, va de 0 a 100
-        # la barra va de 0 a ancho pixeles, energia / 100 es la fraccion llena
-        pygame.draw.rect(ventana, COLOR_RESALTADO,(rectangulo_x, rectangulo_y, ancho * self.motor.energia / 100, alto))
+        # margen de adentro del panel
+        x = derecho.left + 18
+        self.escribir(ventana, self.fuente_chica, "ENERGIA", COLOR_BORDE_PISTA, x, 26)
 
-        # usamos max y cero para que los segundos restantes jamas sean negativos
+        # barra de energia con fondo gris, relleno segun la energia (0 a 100) y borde
+        barra = pygame.Rect(x, 58, 174, 22)
+        pygame.draw.rect(ventana, (40, 40, 60), barra, border_radius=11)
+        # el color avisa que tan cerca esta de perder
+        if self.motor.energia < 30:
+            color = (255, 49, 49)
+        elif self.motor.energia < 60:
+            color = (255, 220, 40)
+        else:
+            color = COLOR_RESALTADO
+        
+        # relleno es la misma barra pero con el ancho dependiendo de la energia
+        # la fraccion va entre 0 y 1
+        relleno = pygame.Rect(x, 58, barra.width * self.motor.energia / 100, 22)
+        pygame.draw.rect(ventana, color, relleno, border_radius=11)
+        
+        # el borde al final es para que quede arriba del relleno
+        # 2 es el grosor, para que no se rellene todo
+        pygame.draw.rect(ventana, COLOR_TEXTO, barra, 2, border_radius=11)
+
+        # tiempo que queda, max con 0 para que nunca sea negativo
+        self.escribir(ventana, self.fuente_chica, "TIEMPO", COLOR_BORDE_PISTA, x, 98)
+        # max para evitar segundos restantes negativo
         t_restante = max(0, int(self.duracion - t))
-        mensaje = self.fuente.render(
-            f"{t_restante // 60}:{(t_restante % 60):02d}", True, COLOR_TEXTO
-        )
-        ventana.blit(mensaje, mensaje.get_rect(topleft=(rectangulo_x, 70)))
+        
+        self.escribir(ventana, self.fuente_grande, f"{t_restante // 60}:{t_restante % 60:02d}",
+                      COLOR_TEXTO, x - 2, 118)
+        
+    def escribir(self, ventana, fuente, texto, color, x, y):
+        '''
+        Escribe un texto con su esquina de arriba a la izquierda en (x, y)
+        '''
+        imagen = fuente.render(texto, True, color)
+        ventana.blit(imagen, (x, y))

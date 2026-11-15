@@ -7,11 +7,12 @@ import pygame
 from interfaz.pantalla import Pantalla
 from interfaz.funciones_provisorias import record
 from interfaz.constantes import (COLOR_TEXTO, COLOR_RESALTADO,
-                                 FONDO_OSCURO, LIENZO_ANCHO)
+                                LIENZO_ANCHO, FONDO_MENU, FUENTE)
 from interfaz.error import Error
 from interfaz.partida import Partida
 from interfaz.biblioteca import ruta_chart
 from interfaz.generacion import Generacion
+from interfaz.fondos import cargar_fondo, dibujar_panel
 
 class SeleccionDificultad(Pantalla):
     '''
@@ -30,7 +31,10 @@ class SeleccionDificultad(Pantalla):
             self.records[dificultad] = record(os.path.basename(self.ruta), dificultad)
         self.indice = 0
         self.siguiente = None
-        self.fuente = pygame.font.Font(None, 48)
+        self.fuente = pygame.font.Font(FUENTE, 40)
+
+        # fondo del obelisco oscurecido para que se lea el texto
+        self.fondo = cargar_fondo(FONDO_MENU, 110)
 
     def manejar_evento(self, evento:pygame.event) -> None:
         '''
@@ -88,7 +92,13 @@ class SeleccionDificultad(Pantalla):
         OUT:
             None
         '''
-        ventana.fill(FONDO_OSCURO)
+        ventana.blit(self.fondo, (0, 0))
+
+        # panel detras de las dificultades
+        panel = pygame.Rect(0, 0, 600, 280)
+        panel.midtop = (LIENZO_ANCHO // 2, 180)
+        dibujar_panel(ventana, panel)
+
         mensaje = self.fuente.render(
             self.nombre, True, COLOR_TEXTO
         )
