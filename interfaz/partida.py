@@ -17,7 +17,8 @@ from interfaz.constantes import (COLORES_CARRIL, TEXTOS_RESULTADOS, FONDO_OSCURO
 
 from interfaz.reloj_cancion import RelojCancion
 from ValidarNivel import cargar_validar_nivl
-from interfaz.funciones_provisorias import MotorProvisorio, record
+from interfaz.funciones_provisorias import MotorProvisorio
+from Puntajes import obtener_record, guardar_puntaje
 from interfaz.resultados import Resultados
 from interfaz.biblioteca import ruta_chart as ruta_del_chart
 from interfaz.pista import proyectar, borde_carril, centro_carril, dibujar_pista
@@ -102,7 +103,7 @@ class Partida(Pantalla):
         # motor de juego. juzgar las teclas y llevar puntaje, combo y energia
         self.motor = MotorProvisorio(self.notas)
         # record de esta cancion en esta dificultad para el HUD
-        self.record = record(os.path.basename(self.ruta), self.dificultad)
+        self.record = obtener_record(os.path.basename(self.ruta), self.dificultad)
         # aproximacion de cuando termina la cancion
         self.duracion = beats[-1]
         # beats de la cancion para los trastes de la pista
@@ -154,6 +155,13 @@ class Partida(Pantalla):
         if self.motor.perdio() or self.motor.termino():
             pygame.mixer.music.stop()
             nombre_cancion = os.path.basename(self.ruta)
+            
+            # guardar solo las partidas terminadas sin perder
+            if not self.motor.perdio():
+                estadisticas = self.motor.estadisticas()
+                guardar_puntaje(nombre_cancion, self.dificultad,
+                                estadisticas["puntaje"], estadisticas["precision"])
+            
             self.siguiente = Resultados(nombre_cancion, self.dificultad, 
                                         self.motor.estadisticas(), self.record,
                                         self.motor.perdio())

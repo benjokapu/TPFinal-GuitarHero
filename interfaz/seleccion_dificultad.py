@@ -5,7 +5,7 @@ Pantalla donde el jugador seleccionara la dificultad de la cancion
 import os
 import pygame
 from interfaz.pantalla import Pantalla
-from interfaz.funciones_provisorias import record
+from Puntajes import obtener_record
 from interfaz.constantes import (COLOR_TEXTO, COLOR_RESALTADO,
                                 LIENZO_ANCHO, FONDO_MENU, FUENTE)
 from interfaz.error import Error
@@ -31,7 +31,7 @@ class SeleccionDificultad(Pantalla):
         self.records = {}
         for dificultad in self.dificultades:
             # la cancion se guarda por el nombre del archivo
-            self.records[dificultad] = record(os.path.basename(self.ruta), dificultad)
+            self.records[dificultad] = obtener_record(os.path.basename(self.ruta), dificultad)
         self.indice = 0
         self.siguiente = None
         self.fuente = pygame.font.Font(FUENTE, 40)
