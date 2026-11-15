@@ -8,8 +8,13 @@ from interfaz.biblioteca import ruta_chart
 from interfaz.partida import Partida
 from interfaz.error import Error
 from GenerarNivel import generar_nivel
-from interfaz.constantes import (COLOR_TEXTO, LIENZO_ANCHO, FONDO_MENU, FUENTE)
+from interfaz.constantes import (COLOR_TEXTO, LIENZO_ANCHO, FONDO_MENU, FUENTE, COLOR_BORDE_PISTA)
 from interfaz.fondos import cargar_fondo, dibujar_panel
+
+class GeneracionCancelada(Exception):
+    '''
+    Para cuando el jugador aprieta ESC mientras se genera el nivel
+    '''
 
 class Generacion(Pantalla):
     '''
@@ -34,7 +39,29 @@ class Generacion(Pantalla):
         
         # fondo del obelisco oscurecido para que se lea el texto
         self.fondo = cargar_fondo(FONDO_MENU, 110)
+        
+        # avance de la red: fraccion de 0 a 1 y que tarea esta haciendo
+        self.fraccion = 0
+        self.tarea = ""
 
+    def progreso(self, fraccion, texto):
+        '''
+        La red llama a esta funcion mientras genera. Como el bucle de main
+        esta frenado esperando a la red dibujamos denuevo la pantalla
+        '''
+        self.fraccion = fraccion
+        self.tarea = texto
+        self.dibujar(pygame.display.get_surface())
+        pygame.display.flip()
+
+        # leemos los eventos para que la ventana no quede tildada
+        # y para ver si el jugador quiere cancelar o cerrar
+        for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                pygame.quit()
+                raise SystemExit
+            if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
+                raise GeneracionCancelada
 
     def actualizar(self, dt):
         '''
@@ -51,8 +78,13 @@ class Generacion(Pantalla):
             return None
 
         try:
-            generar_nivel(self.ruta, ruta_chart(self.ruta))
+            generar_nivel(self.ruta, ruta_chart(self.ruta), progreso=self.progreso)
             return Partida(self.ruta, self.dificultad)
+        except GeneracionCancelada:
+            # importamos aca para evitar el import circular,
+            # seleccion_dificultad importa a generacion
+            from interfaz.seleccion_dificultad import SeleccionDificultad
+            return SeleccionDificultad(self.ruta)
         except Exception as e:
             return Error(str(e))
         
@@ -75,9 +107,25 @@ class Generacion(Pantalla):
         lineas = [
             ("Generando el nivel...", 280),
             (self.nombre, 360),
-            ("Puede tardar unos minutos", 440),
+            (self.tarea, 400),
         ]
         for texto, y in lineas:
+            # barra de progreso: fondo relleno segun la fraccion y borde
+            # la creamos en 0,0 pero despues la centramos en x dentro del panel
+            # y abajo de los textos
+            barra = pygame.Rect(0, 0, 400, 24)
+            barra.center = (LIENZO_ANCHO // 2, 455)
+            
+            # fondo gris oscuro que muestra cuanto le queda a la red
+            pygame.draw.rect(ventana, (40, 40, 60), barra, border_radius=12)
+            
+            # el ancho depende del avance en funcion de la fraccion (0-1)
+            relleno = pygame.Rect(barra.left, barra.top, barra.width * self.fraccion, barra.height)
+            pygame.draw.rect(ventana, COLOR_BORDE_PISTA, relleno, border_radius=12)
+            
+            # borde al final con grosor 2 para que no rellene todo
+            # con ese radio las puntas quedan redondeadas
+            pygame.draw.rect(ventana, COLOR_TEXTO, barra, 2, border_radius=12)
             mensaje = self.fuente.render(
                 texto, True, COLOR_TEXTO
                 )
