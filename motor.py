@@ -96,14 +96,17 @@ def buscar_sostenida(estado, carril):
             return nota
     return None
 
+
 def soltar(estado, carril, t):
     nota = buscar_sostenida(estado, carril)
     if nota is None:
-        return
+        return None
     nota['sosteniendo'] = False
     fin = nota['duracion'] + nota['tiempo']
     if t >= fin - 0.1:
         completar_larga(estado, nota)
+        return None
+    return "cortada"
 
 def completar_larga(estado, nota):
     nota['sosteniendo'] = False
@@ -176,5 +179,7 @@ class Motor:
                     }
 
     def soltar(self, carril, t):
-        soltar(self.estado, carril, t)
+        resultado = soltar(self.estado, carril, t)
+        if resultado == "cortada":
+            self.eventos.append((resultado, carril))
         self.sincronizar()
