@@ -75,8 +75,6 @@ def cargar_validar_nivl(ruta_archivo):
                     raise ValueError(f"Linea {num_linea}: Hay un encabezado en una linea incorrecta.")
                 
                 encabezado, contenido = validar_encabezado(linea, num_linea, encabezados)
-                if encabezado not in ("cancion", "beats"):
-                    raise ValueError(f"Linea {num_linea}: Hay un encabezado incorrecto ({encabezado})")
                 if encabezado == "beats":
                     beats = validar_beats(contenido, num_linea)
 
