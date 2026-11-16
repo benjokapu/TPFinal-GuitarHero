@@ -4,7 +4,8 @@ Generación en cascada de las dificultades difícil, medio y fácil.
 Encadena los seis pasos definidos en niveles.dificultades.
 """
 
-from niveles.golpes import dar_notas, generar_golpes
+from ValidarNivel import cargar_validar_nivl
+from niveles.golpes import generar_golpes
 from niveles.dificultades import (
     separacion_minima,
     corridas_alternadas,
@@ -69,7 +70,7 @@ def generar_dificultades(golpes_experto: list, beats: list) -> dict:
 
 
 if __name__ == "__main__":
-    notas, beats = dar_notas("charts_ejemplo/ejemplo_experto.txt")
+    _, beats, notas = cargar_validar_nivl("charts_ejemplo/ejemplo_consigna.txt")
     golpes_experto = generar_golpes(notas)
 
     # devuelve un diccionario.

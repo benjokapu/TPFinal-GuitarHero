@@ -1,45 +1,9 @@
 """
-Lectura de archivos de nivel y análisis de golpes.
+Análisis de golpes.
 
-Incluye la lectura de notas y beats desde un archivo de nivel, el armado de
-golpes a partir de las notas, y el cálculo del beat y la importancia de cada golpe.
+Incluye el armado de golpes a partir de las notas y el cálculo del beat y
+la importancia de cada golpe.
 """
-
-def dar_notas(archivo: str) -> tuple[list[tuple[float, int, float]], list[float]]:
-    """
-    Lee un archivo de nivel y devuelve sus notas y sus beats.
-
-    Las líneas de encabezado empiezan con '#' y tienen la forma
-    '# clave: valor'. De ellas solo se usa 'beats'; las demás se ignoran.
-    Cada nota se devuelve como una tupla (tiempo, carril, duracion).
-    Las notas cortas, que no tienen duración en el archivo, quedan
-    con duración 0.0.
-
-    Parámetros:
-        archivo: ruta del archivo de nivel (.txt).
-
-    Devuelve:
-        Una tupla (notas, beats):
-        - notas: lista de tuplas (tiempo, carril, duracion), en el orden del archivo.
-        - beats: lista con los tiempos de los beats, en segundos.
-    """
-    with open(archivo, 'r') as f:
-        notas = []
-        beats = []
-        lineas = f.readlines()
-        for linea in lineas:
-            if linea.startswith("#"):
-                clave, valor = linea[1:].split(":", 1)
-                if clave.strip() == "beats":
-                    beats = [float(beat) for beat in valor.split()]
-                continue
-            partes = linea.split()
-            tiempo = float(partes[0])
-            carril = int(partes[1])
-            duracion = float(partes[2]) if len(partes) == 3 else 0.0
-            notas.append((tiempo, carril, duracion))
-
-    return notas, beats
 
 def generar_golpes(notas: list) -> list[tuple[float, tuple, float]]:
     """
