@@ -41,7 +41,7 @@ def generar_dificultad(golpes: list, golpes_experto: list, beats: list, dif_lleg
         golpes = respiro(golpes, beats)
 
     traduccion = elegir_traduccion(golpes_experto, dif_llegada)
-    golpes = traducir_carriles(golpes, traduccion)
+    golpes = traducir_carriles(golpes, golpes_experto, traduccion)
     golpes = limitar_acordes(golpes, dif_llegada)
     golpes = notas_largas(golpes, golpes_experto, beats, dif_llegada)
 
