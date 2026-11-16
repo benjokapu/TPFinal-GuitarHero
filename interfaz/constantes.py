@@ -39,6 +39,7 @@ TEXTOS_RESULTADOS = {
     "bien": ("BIEN", (255, 240, 31)),
     "fallada": ("FALLADA", (255, 49, 49)),
     "nota falsa": ("FALSA", (255, 140, 0)),
+    "cortada": ("CORTADA", (170, 170, 180))
 }
 DURACION_TEXTO = 0.5   # segundos que tarda en desvanecerse
 

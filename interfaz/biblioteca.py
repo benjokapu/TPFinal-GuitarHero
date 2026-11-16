@@ -36,6 +36,8 @@ def leer_canciones(carpeta_canciones: str='canciones') -> dict:
     '''
     generos = {}
     canciones_sueltas = []
+    # si dos canciones comparten el mismo nombre nos quedamos solo con la primera
+    nombres_vistos = []
     elementos_carpeta = os.listdir(carpeta_canciones)
 
     for elemento in sorted(elementos_carpeta, key=str.lower):
@@ -49,14 +51,15 @@ def leer_canciones(carpeta_canciones: str='canciones') -> dict:
             
             for posible_cancion in sorted(elementos_genero, key=str.lower):   
                 ruta_posible_cancion = os.path.join(ruta, posible_cancion)
-                if es_wav(ruta_posible_cancion):
+                if es_wav(ruta_posible_cancion) and posible_cancion not in nombres_vistos:
                     canciones_genero.append(ruta_posible_cancion)
+                    nombres_vistos.append(posible_cancion)
             if canciones_genero:
                 generos[elemento] = canciones_genero
 
-        elif es_wav(ruta): 
+        elif es_wav(ruta) and elemento not in nombres_vistos:
             canciones_sueltas.append(ruta)
-
+            nombres_vistos.append(elemento)
     if canciones_sueltas:
         generos["Sin Género"] = canciones_sueltas
     
