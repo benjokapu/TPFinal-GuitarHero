@@ -205,9 +205,11 @@ class Partida(Pantalla):
             boton.center = (x, Y_LINEA)
             pygame.draw.ellipse(ventana, COLORES_CARRIL[i], boton, grosor)
 
-                # recorremos de la ultima a la primera para dibujar primero las lejanas
-        # asi las cercanas quedan encima
-        for tiempo, carril, duracion in reversed(self.notas):
+        # recorremos por indice para poder leer del motor el estado de cada nota
+        # si se esta manteniendo o no
+        for i in reversed(range(len(self.notas))):
+            tiempo, carril, duracion = self.notas[i]
+            estado_nota = self.motor.estado["notas"][i]
             # fraccion del recorrido que le falta a la nota
             # 1 = recien aparece, 0 = esta en la linea de golpe
             fraccion_restante = (tiempo - t) / TIEMPO_CAIDA
@@ -233,7 +235,17 @@ class Partida(Pantalla):
                             proyectar(x_cerca + medio_ancho, inicio)[:2],
                             proyectar(x_cerca + medio_ancho, fin)[:2],
                             proyectar(x_cerca - medio_ancho, fin)[:2]]
-                pygame.draw.polygon(ventana, color, esquinas)
+                # color de la cola segun lo que esta pasando con la nota larga
+                if estado_nota["sosteniendo"]:
+                    # se esta manteniendo: el color mezclado con blanco, mas brillante
+                    color_cola = ((color[0] + 255) // 2, (color[1] + 255) // 2, (color[2] + 255) // 2)
+                elif estado_nota["resultado"] is not None and t > tiempo:
+                    # ya se juzgo y no se mantiene: se corto o se fallo
+                    color_cola = (110, 110, 120)
+                else:
+                    # todavia no llego a la linea
+                    color_cola = color
+                pygame.draw.polygon(ventana, color_cola, esquinas)
 
             # dibujamos elipse de color con centro blanco, achicada por la escala
             if fraccion_restante >= 0:

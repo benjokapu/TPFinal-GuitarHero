@@ -293,15 +293,34 @@ def elegir_traduccion(golpes_experto: list, dif_llegada: str) -> tuple:
 
 
 
-def traducir_carriles(golpes: list, traduccion: tuple) -> list:
+def traducir_carriles(golpes: list, golpes_experto: list, traduccion: tuple) -> list:
     """
+    Paso 4: aplica la traducción a los carriles de cada golpe.
+
+    La traducción indica a qué carril va cada carril del experto, así que se
+    aplica sobre los carriles que tiene el golpe en el experto, no sobre los
+    que trae de la dificultad de arriba (que pueden estar ya traducidos).
+
+    Parámetros:
+        golpes: lista de golpes (tiempo, carriles, duracion) de esta dificultad.
+        golpes_experto: todos los golpes del experto, de donde se toman los
+                        carriles originales de cada golpe.
+        traduccion: tupla de 5 enteros; la posición i indica a qué carril
+                    nuevo va el carril i del experto.
+
+    Devuelve:
+        Lista de golpes con los carriles traducidos, sin repetidos y ordenados.
     """
+    carriles_experto = {}
+    for tiempo, carriles, _ in golpes_experto:
+        carriles_experto[tiempo] = carriles
+
     golpes_traducidos = []
     for golpe in golpes:
         aux_golpe = []
         aux_golpe.append(golpe[0])
         aux_trastes = []
-        for traste in golpe[1] :
+        for traste in carriles_experto[golpe[0]]:
             aux_trastes.append(traduccion[traste])
         aux_golpe.append(tuple(sorted(set(aux_trastes))))
         aux_golpe.append(golpe[2])

@@ -186,6 +186,7 @@ def buscar_sostenida(estado, carril):
             return nota
     return None
 
+
 def soltar(estado, carril, t):
     '''
     Resuelve que pasa cuando el jugador suelta la tecla de un carril.
@@ -203,11 +204,13 @@ def soltar(estado, carril, t):
     '''
     nota = buscar_sostenida(estado, carril)
     if nota is None:
-        return
+        return None
     nota['sosteniendo'] = False
     fin = nota['duracion'] + nota['tiempo']
     if t >= fin - 0.1:
         completar_larga(estado, nota)
+        return None
+    return "cortada"
 
 def completar_larga(estado, nota):
     '''
@@ -379,8 +382,9 @@ class Motor:
         '''
         Procesa que el jugador solto la tecla de un carril: le avisa a la
         funcion soltar para que complete o corte la nota larga que se estaba
-        sosteniendo, y actualiza los atributos que lee la pantalla (la
-        energia puede haber cambiado).
+        sosteniendo. Si la nota quedo cortada, anota el evento "cortada" en
+        eventos para mostrarlo en pantalla. Tambien actualiza los atributos
+        que lee la pantalla (la energia puede haber cambiado).
 
         Entra:
             carril: int, carril de la tecla que se solto
@@ -388,5 +392,7 @@ class Motor:
         Sale:
             None
         '''
-        soltar(self.estado, carril, t)
+        resultado = soltar(self.estado, carril, t)
+        if resultado == "cortada":
+            self.eventos.append((resultado, carril))
         self.sincronizar()

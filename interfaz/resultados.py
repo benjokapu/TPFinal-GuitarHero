@@ -107,7 +107,7 @@ class Resultados(Pantalla):
         ventana.blit(puntaje, puntaje.get_rect(center=(LIENZO_ANCHO//2, 200)))
         
         # si rompio el record de la dificultad mostramos mensaje
-        if self.estadisticas["puntaje"] > self.record_anterior:
+        if self.estadisticas["puntaje"] > self.record_anterior and not self.perdio:
             nuevo_record = self.fuente_chica.render(
                 "¡NUEVO RÉCORD!", True, COLOR_TEXTO
             )
