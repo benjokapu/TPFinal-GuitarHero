@@ -10,6 +10,9 @@ from interfaz.constantes import (COLOR_TEXTO, COLOR_RESALTADO, COLOR_BORDE_PISTA
 from interfaz.seleccion_dificultad import SeleccionDificultad
 from interfaz.fondos import cargar_fondo, dibujar_panel
 
+# cantidad maxima de canciones que se muestran a la vez en el panel
+CANCIONES_VISIBLES = 4
+
 class Menu(Pantalla):
     '''
     Menu del juego, muestra las canciones de las carpetas agrupadas por 
@@ -31,6 +34,7 @@ class Menu(Pantalla):
         self.nombres_generos = list(self.generos.keys())
         self.indice_genero = 0
         self.indice_cancion = 0
+        self.inicio = 0
         self.siguiente = None
         self.fuente = pygame.font.Font(FUENTE, 40)
         # fondo del obelisco oscurecido para que se lea el texto
@@ -103,9 +107,16 @@ class Menu(Pantalla):
         genero = self.nombres_generos[self.indice_genero]
         rutas = self.generos[genero]
 
+        if self.indice_cancion < self.inicio:
+            self.inicio = self.indice_cancion
+        elif self.indice_cancion >= self.inicio + CANCIONES_VISIBLES:
+            self.inicio = self.indice_cancion - CANCIONES_VISIBLES + 1
+        visibles = rutas[self.inicio:self.inicio + CANCIONES_VISIBLES]
+
+
         # panel detras del genero y las canciones, abajo del obelisco
         # su alto crece con la cantidad de canciones del genero
-        panel = pygame.Rect(0, 0, 560, 100 + len(rutas) * 50)
+        panel = pygame.Rect(0, 0, 560, 100 + len(visibles) * 50)
         panel.midtop = (LIENZO_ANCHO // 2, 400)
         dibujar_panel(ventana, panel)
 
@@ -117,17 +128,19 @@ class Menu(Pantalla):
         ventana.blit(mensaje, mensaje.get_rect(center=(LIENZO_ANCHO//2, 440)))
 
         # CANCIONES
-        for i, ruta in enumerate(rutas):
+        for i, ruta in enumerate(visibles):
+            indice_real = self.inicio + i
+
             # barra detras de la cancion elegida para que se note mas
             # va antes del texto para que no lo tape
-            if i == self.indice_cancion:
+            if indice_real == self.indice_cancion:
                 barra = pygame.Rect(0, 0, 520, 44)
                 barra.center = (LIENZO_ANCHO // 2, 500 + i * 50)
                 pygame.draw.rect(ventana, (40, 60, 90), barra, border_radius=10)
 
             # Obtenemos el nombre del archivo
             archivo = os.path.splitext(os.path.basename(ruta))[0]
-            color = COLOR_RESALTADO if i == self.indice_cancion else COLOR_TEXTO
+            color = COLOR_RESALTADO if indice_real == self.indice_cancion else COLOR_TEXTO
             mensaje = self.fuente.render(
                 archivo, True, color
             )
